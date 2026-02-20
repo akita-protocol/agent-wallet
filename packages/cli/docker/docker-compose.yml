@@ -1,0 +1,33 @@
+services:
+  vault:
+    image: hashicorp/vault:latest
+    container_name: akita-vault
+    ports:
+      - "8200:8200"
+    environment:
+      VAULT_LOCAL_CONFIG: '{"storage":{"file":{"path":"/vault/file"}},"listener":{"tcp":{"address":"0.0.0.0:8200","tls_disable":true}},"ui":true}'
+      VAULT_ADDR: http://127.0.0.1:8200
+    cap_add:
+      - IPC_LOCK
+    command: server
+
+  pawn:
+    build:
+      context: https://github.com/algorandfoundation/intermezzo.git#master
+    container_name: akita-pawn
+    ports:
+      - "3100:3000"
+    depends_on:
+      - vault
+    environment:
+      NODE_ENV: development
+      VAULT_BASE_URL: http://vault:8200
+      VAULT_LOCAL_URL: http://localhost:8200
+      VAULT_TRANSIT_USERS_PATH: pawn/users
+      VAULT_TRANSIT_MANAGERS_PATH: pawn/managers
+      VAULT_MANAGER_KEY: manager
+      VAULT_ROLE_ID: ${VAULT_ROLE_ID:-placeholder}
+      VAULT_SECRET_ID: ${VAULT_SECRET_ID:-placeholder}
+      VAULT_NAMESPACE: ""
+      CLI_USE_LOCAL_VAULT: "true"
+      JWT_SECRET: agent-wallet-dev-secret

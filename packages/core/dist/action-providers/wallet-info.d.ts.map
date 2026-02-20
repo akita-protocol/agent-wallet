@@ -1,0 +1,1 @@
+{"version":3,"file":"wallet-info.d.ts","sourceRoot":"","sources":["../../src/action-providers/wallet-info.ts"],"names":[],"mappings":"AAEA,OAAO,EAAE,cAAc,EAAE,KAAK,MAAM,EAAE,MAAM,YAAY,CAAA;AAExD,qBAAa,wBAAyB,SAAQ,cAAc;IAC1D,QAAQ,CAAC,IAAI,iBAAgB;IAE7B,UAAU,IAAI,MAAM,EAAE;CA0IvB"}

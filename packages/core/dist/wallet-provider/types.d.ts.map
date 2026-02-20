@@ -1,0 +1,1 @@
+{"version":3,"file":"types.d.ts","sourceRoot":"","sources":["../../src/wallet-provider/types.ts"],"names":[],"mappings":"AAAA,OAAO,KAAK,EAAE,iBAAiB,EAAE,MAAM,SAAS,CAAA;AAEhD,MAAM,WAAW,cAAc;IAC7B,uCAAuC;IACvC,QAAQ,CAAC,IAAI,EAAE,MAAM,CAAA;IACrB,uEAAuE;IACvE,UAAU,IAAI,OAAO,CAAC,MAAM,CAAC,CAAA;IAC7B,2DAA2D;IAC3D,SAAS,IAAI,iBAAiB,CAAA;CAC/B"}
