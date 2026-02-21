@@ -78,24 +78,6 @@ const AVAILABLE_PLUGINS: PluginPreset[] = [
   { id: 'hyperSwapPlugin', label: 'Hyper Swap', description: 'Execute instant token swaps', coverFees: true },
 ]
 
-/** Plugins that move ALGO through the escrow and need a spending allowance */
-const PLUGINS_NEEDING_ALGO_ALLOWANCE = new Set([
-  'payPlugin',
-  'stakingPlugin',
-  'subscriptionsPlugin',
-  'marketplacePlugin',
-  'hyperSwapPlugin',
-])
-
-/** Sensible default daily ALGO limits (in whole ALGO) per plugin */
-const PLUGIN_ALGO_SUGGESTIONS: Record<string, number> = {
-  payPlugin: 10,
-  stakingPlugin: 100,
-  subscriptionsPlugin: 5,
-  marketplacePlugin: 50,
-  hyperSwapPlugin: 50,
-}
-
 const DEFAULT_PLUGIN_IDS = ['payPlugin', 'optinPlugin', 'socialPlugin', 'rewardsPlugin']
 
 // ---------------------------------------------------------------------------
@@ -206,46 +188,39 @@ export async function runSetup(): Promise<void> {
   const escrowName = `agent:${agentName}`
 
   // Configure escrow-level ALGO spending allowance (still during Docker build)
-  const selectedNeedAllowance = pluginIds.filter((id) => PLUGINS_NEEDING_ALGO_ALLOWANCE.has(id))
   let escrowAllowances: SerializedAllowance[] = []
 
-  if (selectedNeedAllowance.length > 0) {
-    const suggestedDefault = Math.max(
-      ...selectedNeedAllowance.map((id) => PLUGIN_ALGO_SUGGESTIONS[id] ?? 10),
-    )
+  console.log()
+  console.log(chalk.bold('Spending Allowance'))
+  console.log(chalk.dim('Daily ALGO spending limit for the escrow'))
+  console.log()
 
-    console.log()
-    console.log(chalk.bold('Spending Allowance'))
-    console.log(chalk.dim('This is a shared daily ALGO limit for the escrow (not per-plugin)'))
-    console.log()
-
-    const answer = await prompts(
-      {
-        type: 'text',
-        name: 'amount',
-        message: `Daily ALGO spending limit for the escrow (in ALGO, 0 to skip)`,
-        initial: suggestedDefault.toString(),
+  const allowanceAnswer = await prompts(
+    {
+      type: 'text',
+      name: 'amount',
+      message: `Daily ALGO spending limit for the escrow (in ALGO, 0 to skip)`,
+      initial: '10',
+    },
+    {
+      onCancel: () => {
+        console.log(chalk.yellow('\nSetup cancelled.'))
+        process.exit(0)
       },
-      {
-        onCancel: () => {
-          console.log(chalk.yellow('\nSetup cancelled.'))
-          process.exit(0)
-        },
-      },
-    )
+    },
+  )
 
-    const amount = parseFloat(answer.amount)
-    if (amount > 0) {
-      const microAmount = BigInt(Math.floor(amount * 1_000_000))
-      escrowAllowances = [
-        {
-          asset: '0',
-          type: 'window',
-          amount: microAmount.toString(),
-          interval: '86400',
-        },
-      ]
-    }
+  const allowanceAmount = parseFloat(allowanceAnswer.amount)
+  if (allowanceAmount > 0) {
+    const microAmount = BigInt(Math.floor(allowanceAmount * 1_000_000))
+    escrowAllowances = [
+      {
+        asset: '0',
+        type: 'window',
+        amount: microAmount.toString(),
+        interval: '86400',
+      },
+    ]
   }
 
   // -----------------------------------------------------------------------

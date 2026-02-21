@@ -368,19 +368,17 @@ The MCP server and CLI resolve the env file in this order:
 
 During setup, you choose which plugins to install on the escrow:
 
-| Plugin | Description | Needs Allowance |
-|--------|-------------|:---:|
-| **Pay** | Send ALGO and ASA payments | Yes |
-| **Opt In** | Opt into receiving new assets | No |
-| **Social** | Post, follow, and interact on Akita social | No |
-| **Rewards** | Claim staking and participation rewards | No |
-| **Staking** | Stake tokens to earn rewards | Yes |
-| **DAO** | Participate in DAO governance | No |
-| **Subscriptions** | Enable recurring payments | Yes |
-| **Marketplace** | List and purchase NFTs | Yes |
-| **Hyper Swap** | Execute instant token swaps | Yes |
-
-Plugins marked "Needs Allowance" move ALGO through the escrow and require a spending allowance to be set.
+| Plugin | Description |
+|--------|-------------|
+| **Pay** | Send ALGO and ASA payments |
+| **Opt In** | Opt into receiving new assets |
+| **Social** | Post, follow, and interact on Akita social |
+| **Rewards** | Claim staking and participation rewards |
+| **Staking** | Stake tokens to earn rewards |
+| **DAO** | Participate in DAO governance |
+| **Subscriptions** | Enable recurring payments |
+| **Marketplace** | List and purchase NFTs |
+| **Hyper Swap** | Execute instant token swaps |
 
 ---
 
