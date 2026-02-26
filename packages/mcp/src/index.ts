@@ -19,6 +19,7 @@ import {
   RaffleActionProvider,
   PollActionProvider,
   RewardsActionProvider,
+  X402ActionProvider,
 } from '@akta/agent-wallet'
 import { AlgorandClient } from '@algorandfoundation/algokit-utils'
 import { createServer } from './server.js'
@@ -118,6 +119,7 @@ async function main() {
       new RaffleActionProvider(),
       new PollActionProvider(),
       new RewardsActionProvider(),
+      new X402ActionProvider(),
     ],
   })
 

@@ -1,0 +1,142 @@
+import { z } from 'zod'
+import { bytesToBase64 } from 'algosdk'
+import { PayPluginSDK } from '@akta/sdk/wallet'
+import { ActionProvider, type Action } from './types.js'
+import { buildNetworkId, x402Fetch } from '../x402/client.js'
+import type { PaymentRequirements, PaymentHeader } from '../x402/types.js'
+
+export class X402ActionProvider extends ActionProvider {
+  readonly name = 'x402'
+
+  private payPlugin: PayPluginSDK | null = null
+
+  override async initialize(agentKit: import('../agent-kit.js').AgentKit): Promise<void> {
+    await super.initialize(agentKit)
+    this.payPlugin = new PayPluginSDK({
+      factoryParams: { appId: agentKit.networkAppIds?.payPlugin },
+      algorand: agentKit.algorand,
+    })
+  }
+
+  getActions(): Action[] {
+    return [
+      {
+        name: 'x402_fetch',
+        description:
+          'Fetch a URL that may require x402 payment. If the server responds with HTTP 402, ' +
+          'automatically constructs and signs an Algorand payment from the agent escrow using ' +
+          'the pay plugin. The escrow must have sufficient ASA balance — use send_payment with ' +
+          'fundsRequest to draw from the allowance if needed.',
+        inputSchema: z.object({
+          url: z.string().describe('The URL to fetch'),
+          method: z
+            .string()
+            .default('GET')
+            .describe('HTTP method (GET, POST, PUT, DELETE, etc.)'),
+          headers: z
+            .record(z.string())
+            .optional()
+            .describe('Additional HTTP request headers as key-value pairs'),
+          body: z
+            .string()
+            .optional()
+            .describe('Request body for POST/PUT requests'),
+          fundsRequest: z
+            .array(
+              z.object({
+                asset: z.coerce.bigint().describe('Asset ID to request'),
+                amount: z.coerce
+                  .bigint()
+                  .describe('Amount to request in base units'),
+              }),
+            )
+            .optional()
+            .describe(
+              'Request funds from the wallet allowance into the escrow before the x402 payment. ' +
+                'Only needed when the escrow balance is insufficient.',
+            ),
+        }),
+        execute: async (args) => {
+          const { url, method, headers, body, fundsRequest } = args as {
+            url: string
+            method: string
+            headers?: Record<string, string>
+            body?: string
+            fundsRequest?: Array<{ asset: bigint; amount: bigint }>
+          }
+
+          const agentAddress = await this.agentKit.walletProvider.getAddress()
+          const agentSigner = this.agentKit.walletProvider.getSigner()
+
+          // Get network ID for matching requirements
+          const suggestedParams =
+            await this.agentKit.algorand.getSuggestedParams()
+          if (!suggestedParams.genesisHash) {
+            throw new Error('Cannot determine network: no genesis hash')
+          }
+          const ourNetwork = buildNetworkId(suggestedParams.genesisHash)
+
+          // Payment builder: uses the pay plugin via wallet.build.usePlugin
+          const paymentBuilder = async (
+            requirements: PaymentRequirements,
+          ): Promise<PaymentHeader> => {
+            const payCall = this.payPlugin!.pay({
+              sender: agentAddress,
+              signer: agentSigner,
+              payments: [
+                {
+                  receiver: requirements.payTo,
+                  amount: BigInt(requirements.amount),
+                  asset: BigInt(requirements.asset),
+                },
+              ],
+            })
+
+            const buildResult = await this.agentKit.wallet.build.usePlugin({
+              sender: agentAddress,
+              signer: agentSigner,
+              escrow: this.agentKit.escrowName,
+              calls: [payCall],
+              lease: `x402:${Date.now()}`,
+              ...(fundsRequest ? { fundsRequest } : {}),
+            })
+
+            // Extract signed transaction bytes from the first ATC
+            const signedTxns = await buildResult.atcs[0].gatherSignatures()
+
+            return {
+              x402Version: 2,
+              scheme: requirements.scheme,
+              network: requirements.network,
+              payload: {
+                paymentGroup: signedTxns.map((txn) => bytesToBase64(txn)),
+                paymentIndex: 0,
+              },
+            }
+          }
+
+          const result = await x402Fetch(ourNetwork, paymentBuilder, url, {
+            method,
+            ...(headers ? { headers } : {}),
+            ...(body ? { body } : {}),
+          })
+
+          return JSON.stringify({
+            summary: result.payment
+              ? `Paid ${result.payment.amount} of asset ${result.payment.asset} to ${result.payment.payTo} and received HTTP ${result.status}`
+              : `Received HTTP ${result.status} (no payment required)`,
+            status: result.status,
+            body: result.body,
+            ...(result.payment
+              ? {
+                  paymentAmount: result.payment.amount,
+                  paymentAsset: result.payment.asset,
+                  paymentNetwork: result.payment.network,
+                }
+              : {}),
+          })
+        },
+      },
+    ]
+  }
+}

@@ -26,4 +26,17 @@ export {
   RaffleActionProvider,
   PollActionProvider,
   RewardsActionProvider,
+  X402ActionProvider,
 } from './action-providers/index.js'
+
+export {
+  buildNetworkId,
+  x402Fetch,
+  type PaymentRequirements,
+  type PaymentRequired,
+  type ResourceInfo,
+  type ExactAvmPayload,
+  type PaymentHeader,
+  type PaymentBuilder,
+  type X402FetchResult,
+} from './x402/index.js'

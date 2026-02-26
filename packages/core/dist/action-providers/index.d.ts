@@ -13,4 +13,5 @@ export { AuctionActionProvider } from './auction.js';
 export { RaffleActionProvider } from './raffle.js';
 export { PollActionProvider } from './poll.js';
 export { RewardsActionProvider } from './rewards.js';
+export { X402ActionProvider } from './x402.js';
 //# sourceMappingURL=index.d.ts.map
