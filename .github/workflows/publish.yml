@@ -14,6 +14,7 @@ name: Publish packages
 # agent-wallet, workflow publish.yml. npm only takes one for a package that already exists, so for a
 # package's very first version put a short-lived npm token in the NPM_TOKEN repository secret for
 # that one run (npm tries OIDC first and falls back to it), then delete the secret and the token.
+# The repository is private, so npm cannot attach provenance to these releases.
 
 on:
   push:
@@ -111,6 +112,6 @@ jobs:
             elif npm view "$name@$VERSION" version >/dev/null 2>&1; then
               echo "$name@$VERSION is already on npm; skipping."
             else
-              npm publish "$tarball" --tag "$DIST_TAG" --access public --provenance
+              npm publish "$tarball" --tag "$DIST_TAG" --access public
             fi
           done
