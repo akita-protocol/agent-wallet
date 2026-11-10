@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { AgentKit, IntermezzoWalletProvider, WalletInfoActionProvider, PayActionProvider, OptInActionProvider, StakingActionProvider, DaoActionProvider, MarketplaceActionProvider, SwapActionProvider, SocialActionProvider, SubscriptionsActionProvider, MintActionProvider, AuctionActionProvider, RaffleActionProvider, PollActionProvider, RewardsActionProvider, } from '@akta/agent-wallet';
-import { getNetworkAppIds } from '@akta/sdk';
+import { AgentKit, IntermezzoWalletProvider, WalletInfoActionProvider, PayActionProvider, OptInActionProvider, StakingActionProvider, DaoActionProvider, MarketplaceActionProvider, SwapActionProvider, SocialActionProvider, SubscriptionsActionProvider, MintActionProvider, AuctionActionProvider, RaffleActionProvider, PollActionProvider, RewardsActionProvider, } from '@akita-protocol/agent-wallet';
+import { getNetworkAppIds } from '@akita-protocol/sdk';
 import { AlgorandClient } from '@algorandfoundation/algokit-utils';
 /**
  * Resolve the .env file path with priority:

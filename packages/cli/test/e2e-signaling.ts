@@ -20,7 +20,7 @@ const { RTCPeerConnection, RTCSessionDescription, RTCIceCandidate } = wrtc
 import type {
   AgentInstallRequest,
   AgentInstallResponse,
-} from '@akta/sdk/connect'
+} from '@akita-protocol/sdk/connect'
 
 const SERVER = 'http://localhost:3000'
 

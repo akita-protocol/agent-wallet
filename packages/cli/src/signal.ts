@@ -15,7 +15,7 @@ import { randomUUID } from 'node:crypto'
 import { io, type Socket } from 'socket.io-client'
 import wrtc from '@roamhq/wrtc'
 const { RTCPeerConnection, RTCSessionDescription, RTCIceCandidate } = wrtc
-import type { ConnectRequest, ConnectResponse } from '@akta/sdk/connect'
+import type { ConnectRequest, ConnectResponse } from '@akita-protocol/sdk/connect'
 
 // ---------------------------------------------------------------------------
 // Types

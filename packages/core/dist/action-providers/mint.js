@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { AsaMintPluginSDK } from '@akta/sdk/wallet';
+import { AsaMintPluginSDK } from '@akita-protocol/sdk/wallet';
 import { ActionProvider } from './types.js';
 export class MintActionProvider extends ActionProvider {
     name = 'mint';

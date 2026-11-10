@@ -1,5 +1,5 @@
 {
-  "name": "@akta/agent-wallet-cli",
+  "name": "@akita-protocol/agent-wallet-cli",
   "version": "0.0.1",
   "type": "module",
   "main": "dist/index.js",
@@ -19,12 +19,13 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@akta/agent-wallet": "workspace:*",
+    "@akita-protocol/agent-wallet": "workspace:*",
     "chalk": "^5.4.0",
     "ora": "^8.0.0",
     "prompts": "^2.4.2",
     "qrcode-terminal": "^0.12.0",
-    "socket.io-client": "^4.7.0"
+    "socket.io-client": "^4.7.0",
+    "@akita-protocol/sdk": "^1.4.12"
   },
   "devDependencies": {
     "@roamhq/wrtc": "^0.9.1",
@@ -32,5 +33,13 @@
     "@types/prompts": "^2.4.9",
     "@types/qrcode-terminal": "^0.12.2",
     "socket.io": "^4.8.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/akita-protocol/agent-wallet.git",
+    "directory": "packages/cli"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

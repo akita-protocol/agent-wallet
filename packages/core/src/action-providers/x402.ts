@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { bytesToBase64 } from 'algosdk'
-import { PayPluginSDK } from '@akta/sdk/wallet'
+import { PayPluginSDK } from '@akita-protocol/sdk/wallet'
 import { ActionProvider, type Action } from './types.js'
 import { buildNetworkId, x402Fetch } from '../x402/client.js'
 import type { PaymentRequirements, PaymentHeader } from '../x402/types.js'

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { StakingPluginSDK } from '@akta/sdk/wallet';
+import { StakingPluginSDK } from '@akita-protocol/sdk/wallet';
 import { ActionProvider } from './types.js';
 export class StakingActionProvider extends ActionProvider {
     name = 'staking';

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { PayPluginSDK } from '@akta/sdk/wallet';
+import { PayPluginSDK } from '@akita-protocol/sdk/wallet';
 import { ActionProvider } from './types.js';
 export class PayActionProvider extends ActionProvider {
     name = 'pay';

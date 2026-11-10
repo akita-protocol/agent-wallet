@@ -1,5 +1,5 @@
 import type { AlgorandClient } from '@algorandfoundation/algokit-utils/types/algorand-client';
-import type { NetworkAppIds } from '@akta/sdk';
+import type { NetworkAppIds } from '@akita-protocol/sdk';
 import type { WalletProvider } from './wallet-provider/types.js';
 import type { ActionProvider } from './action-providers/types.js';
 export interface IntermezzoConfig {
@@ -25,7 +25,7 @@ export interface AgentKitConfig {
     algorand: AlgorandClient;
     /** Action providers to register */
     actionProviders?: ActionProvider[];
-    /** Pre-resolved network app IDs from @akta/sdk */
+    /** Pre-resolved network app IDs from @akita-protocol/sdk */
     networkAppIds?: NetworkAppIds;
 }
 export interface ActionResult {

@@ -1,6 +1,6 @@
 import type { AlgorandClient } from '@algorandfoundation/algokit-utils/types/algorand-client'
-import type { NetworkAppIds } from '@akta/sdk'
-import { WalletSDK } from '@akta/sdk/wallet'
+import type { NetworkAppIds } from '@akita-protocol/sdk'
+import { WalletSDK } from '@akita-protocol/sdk/wallet'
 import type { AgentKitConfig } from './types.js'
 import type { WalletProvider } from './wallet-provider/types.js'
 import type { Action, ActionProvider } from './action-providers/types.js'

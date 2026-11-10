@@ -1,6 +1,6 @@
 import { writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import type { ConnectResponse, AgentInstallResponse } from '@akta/sdk/connect'
+import type { ConnectResponse, AgentInstallResponse } from '@akita-protocol/sdk/connect'
 
 // ---------------------------------------------------------------------------
 // Network → Algod URL mapping
@@ -70,7 +70,7 @@ export function generateMcpConfig(envFilePath: string): string {
     mcpServers: {
       'akita-agent-wallet': {
         command: 'npx',
-        args: ['@akta/agent-wallet-mcp'],
+        args: ['@akita-protocol/agent-wallet-mcp'],
         env: {
           ENV_FILE: envFilePath,
         },

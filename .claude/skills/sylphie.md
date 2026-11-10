@@ -16,17 +16,17 @@ actions on behalf of the user through their secure escrow wallet.
 
 ### Check wallet status
 ```bash
-npx @akta/agent-wallet-cli info --env-file /Users/kylebreeding/akita/agent-wallet/.env
+npx @akita-protocol/agent-wallet-cli info --env-file /Users/kylebreeding/akita/agent-wallet/.env
 ```
 
 ### List all available actions with their input schemas
 ```bash
-npx @akta/agent-wallet-cli actions --env-file /Users/kylebreeding/akita/agent-wallet/.env
+npx @akita-protocol/agent-wallet-cli actions --env-file /Users/kylebreeding/akita/agent-wallet/.env
 ```
 
 ### Execute an action
 ```bash
-npx @akta/agent-wallet-cli exec <action-name> '<json-args>' --env-file /Users/kylebreeding/akita/agent-wallet/.env
+npx @akita-protocol/agent-wallet-cli exec <action-name> '<json-args>' --env-file /Users/kylebreeding/akita/agent-wallet/.env
 ```
 
 ## Available Actions
@@ -123,18 +123,18 @@ against the amount needed:
 
 ```bash
 # Check escrow spending allowance (what this escrow can actually spend)
-npx @akta/agent-wallet-cli exec get_allowance_status '{"assetId":"0"}' --env-file /Users/kylebreeding/akita/agent-wallet/.env
+npx @akita-protocol/agent-wallet-cli exec get_allowance_status '{"assetId":"0"}' --env-file /Users/kylebreeding/akita/agent-wallet/.env
 
 # List all escrows to find an address by name
-npx @akta/agent-wallet-cli exec list_escrows '{}' --env-file /Users/kylebreeding/akita/agent-wallet/.env
+npx @akita-protocol/agent-wallet-cli exec list_escrows '{}' --env-file /Users/kylebreeding/akita/agent-wallet/.env
 
 # Send 1 ALGO — escrow has sufficient balance (no fundsRequest needed)
-npx @akta/agent-wallet-cli exec send_payment '{"payments":[{"receiver":"ADDR...","amount":"1000000","asset":"0"}]}' --env-file /Users/kylebreeding/akita/agent-wallet/.env
+npx @akita-protocol/agent-wallet-cli exec send_payment '{"payments":[{"receiver":"ADDR...","amount":"1000000","asset":"0"}]}' --env-file /Users/kylebreeding/akita/agent-wallet/.env
 
 # Send 1 ALGO — escrow lacks funds, use fundsRequest to draw from allowance
 # Amount is exactly the payment amount — the SDK adds network fees automatically
-npx @akta/agent-wallet-cli exec send_payment '{"payments":[{"receiver":"ADDR...","amount":"1000000","asset":"0"}],"fundsRequest":[{"asset":"0","amount":"1000000"}]}' --env-file /Users/kylebreeding/akita/agent-wallet/.env
+npx @akita-protocol/agent-wallet-cli exec send_payment '{"payments":[{"receiver":"ADDR...","amount":"1000000","asset":"0"}],"fundsRequest":[{"asset":"0","amount":"1000000"}]}' --env-file /Users/kylebreeding/akita/agent-wallet/.env
 
 # Check total wallet balance (shared across all escrows)
-npx @akta/agent-wallet-cli exec get_wallet_balance '{"assetIds":["0"]}' --env-file /Users/kylebreeding/akita/agent-wallet/.env
+npx @akita-protocol/agent-wallet-cli exec get_wallet_balance '{"assetIds":["0"]}' --env-file /Users/kylebreeding/akita/agent-wallet/.env
 ```

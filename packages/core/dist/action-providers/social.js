@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { SocialPluginSDK } from '@akta/sdk/wallet';
+import { SocialPluginSDK } from '@akita-protocol/sdk/wallet';
 import { ActionProvider } from './types.js';
 export class SocialActionProvider extends ActionProvider {
     name = 'social';

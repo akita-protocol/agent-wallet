@@ -1,5 +1,5 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
-import type { AgentKit } from '@akta/agent-wallet'
+import type { AgentKit } from '@akita-protocol/agent-wallet'
 import { registerTools } from './tools.js'
 import { registerResources } from './resources.js'
 import { registerPrompts } from './prompts.js'

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { HyperSwapPluginSDK } from '@akta/sdk/wallet'
+import { HyperSwapPluginSDK } from '@akita-protocol/sdk/wallet'
 import { ActionProvider, type Action } from './types.js'
 
 export class SwapActionProvider extends ActionProvider {

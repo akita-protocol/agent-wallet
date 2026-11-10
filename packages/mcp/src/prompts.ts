@@ -1,5 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
-import type { AgentKit } from '@akta/agent-wallet'
+import type { AgentKit } from '@akita-protocol/agent-wallet'
 import { z } from 'zod'
 
 export function registerPrompts(server: McpServer, agentKit: AgentKit): void {

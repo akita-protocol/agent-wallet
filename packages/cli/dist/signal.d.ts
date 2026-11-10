@@ -10,7 +10,7 @@
  *
  * Uses @roamhq/wrtc to provide WebRTC in Node.js.
  */
-import type { ConnectRequest, ConnectResponse } from '@akta/sdk/connect';
+import type { ConnectRequest, ConnectResponse } from '@akita-protocol/sdk/connect';
 export interface SignalSession {
     /** The requestId that identifies this session on the signaling server. */
     requestId: string;

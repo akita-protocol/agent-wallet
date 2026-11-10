@@ -1,4 +1,4 @@
-import { AgentKit } from '@akta/agent-wallet';
+import { AgentKit } from '@akita-protocol/agent-wallet';
 /**
  * Resolve the .env file path with priority:
  * 1. Explicit --env-file flag value

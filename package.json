@@ -4,7 +4,7 @@
   "scripts": {
     "build": "pnpm -r build",
     "clean": "pnpm -r clean",
-    "typecheck": "pnpm --filter @akta/agent-wallet build && pnpm --filter @akta/agent-wallet-mcp typecheck && pnpm --filter @akta/agent-wallet-cli typecheck",
+    "typecheck": "pnpm --filter @akita-protocol/agent-wallet build && pnpm --filter @akita-protocol/agent-wallet-mcp typecheck && pnpm --filter @akita-protocol/agent-wallet-cli typecheck",
     "setup": "npx tsx packages/cli/src/index.ts setup",
     "signal-server": "npx tsx packages/cli/test/signal-server.ts"
   },
@@ -13,7 +13,7 @@
     "typescript": "^5.8.0"
   },
   "dependencies": {
-    "@akta/sdk": "link:../akita-sc/projects/akita-sdk",
+    "@akita-protocol/sdk": "link:../akita-sc/projects/akita-sdk",
     "@algorandfoundation/algokit-utils": "9.1.2",
     "@noble/hashes": "^1.8.0",
     "algosdk": "3.5.2"

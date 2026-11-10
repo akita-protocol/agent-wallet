@@ -22,9 +22,9 @@ Built on the [ARC-58](https://github.com/algorandfoundation/ARCs/pull/258) abstr
 
 | Package | Name | Description |
 |---------|------|-------------|
-| [`packages/core`](./packages/core) | `@akta/agent-wallet` | Core SDK — AgentKit, action providers, wallet providers |
-| [`packages/mcp`](./packages/mcp) | `@akta/agent-wallet-mcp` | MCP server for Claude Desktop and other MCP clients |
-| [`packages/cli`](./packages/cli) | `@akta/agent-wallet-cli` | Interactive setup wizard and CLI tools |
+| [`packages/core`](./packages/core) | `@akita-protocol/agent-wallet` | Core SDK — AgentKit, action providers, wallet providers |
+| [`packages/mcp`](./packages/mcp) | `@akita-protocol/agent-wallet-mcp` | MCP server for Claude Desktop and other MCP clients |
+| [`packages/cli`](./packages/cli) | `@akita-protocol/agent-wallet-cli` | Interactive setup wizard and CLI tools |
 
 ## Quick Start
 
@@ -70,7 +70,7 @@ Add the output MCP config to your `claude_desktop_config.json`:
   "mcpServers": {
     "akita-agent-wallet": {
       "command": "npx",
-      "args": ["@akta/agent-wallet-mcp"],
+      "args": ["@akita-protocol/agent-wallet-mcp"],
       "env": {
         "ENV_FILE": "/absolute/path/to/.env"
       }
@@ -180,7 +180,7 @@ akita-agent-wallet info --env-file /path/to/.env
 
 ## Programmatic Usage
 
-Use the core SDK (`@akta/agent-wallet`) to integrate agent wallet capabilities into any application:
+Use the core SDK (`@akita-protocol/agent-wallet`) to integrate agent wallet capabilities into any application:
 
 ```typescript
 import { AlgorandClient } from '@algorandfoundation/algokit-utils'
@@ -191,7 +191,7 @@ import {
   WalletInfoActionProvider,
   OptInActionProvider,
   StakingActionProvider,
-} from '@akta/agent-wallet'
+} from '@akita-protocol/agent-wallet'
 
 // 1. Create a wallet provider
 const walletProvider = new IntermezzoWalletProvider({
@@ -236,7 +236,7 @@ console.log(result)
 Extend the wallet with custom actions by implementing the `ActionProvider` abstract class:
 
 ```typescript
-import { ActionProvider, type Action } from '@akta/agent-wallet'
+import { ActionProvider, type Action } from '@akita-protocol/agent-wallet'
 import { z } from 'zod'
 
 class MyCustomProvider extends ActionProvider {
@@ -291,7 +291,7 @@ These services must be running whenever the agent signs transactions. The Docker
 ```
 agent-wallet/
 ├── packages/
-│   ├── core/                       # @akta/agent-wallet
+│   ├── core/                       # @akita-protocol/agent-wallet
 │   │   └── src/
 │   │       ├── agent-kit.ts        # AgentKit class (main entry point)
 │   │       ├── types.ts            # Config and result types
@@ -314,14 +314,14 @@ agent-wallet/
 │   │           ├── raffle.ts       # Raffle entries
 │   │           ├── poll.ts         # Poll voting
 │   │           └── rewards.ts      # Reward claims
-│   ├── mcp/                        # @akta/agent-wallet-mcp
+│   ├── mcp/                        # @akita-protocol/agent-wallet-mcp
 │   │   └── src/
 │   │       ├── index.ts            # Entry point, env loading
 │   │       ├── server.ts           # MCP server creation
 │   │       ├── tools.ts            # Register actions as MCP tools
 │   │       ├── resources.ts        # Wallet config/balance/allowance resources
 │   │       └── prompts.ts          # wallet-overview, send-payment prompts
-│   └── cli/                        # @akta/agent-wallet-cli
+│   └── cli/                        # @akita-protocol/agent-wallet-cli
 │       ├── src/
 │       │   ├── index.ts            # CLI entry point and command routing
 │       │   ├── setup.ts            # Interactive setup wizard
@@ -397,7 +397,7 @@ pnpm clean        # Remove all dist/ directories
 
 The monorepo has specific dependency requirements:
 
-- `algosdk` and `@algorandfoundation/algokit-utils` must be pinned to exact versions (`3.5.2` and `9.1.2`) to match `@akta/sdk` peer dependencies
+- `algosdk` and `@algorandfoundation/algokit-utils` must be pinned to exact versions (`3.5.2` and `9.1.2`) to match `@akita-protocol/sdk` peer dependencies
 - `.npmrc` uses `shamefully-hoist=true` to prevent duplicate installations that cause type conflicts
 - The `typecheck` script builds core before checking MCP/CLI, since they resolve core from `dist/`
 

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { MarketplacePluginSDK } from '@akta/sdk/wallet';
+import { MarketplacePluginSDK } from '@akita-protocol/sdk/wallet';
 import { ActionProvider } from './types.js';
 export class MarketplaceActionProvider extends ActionProvider {
     name = 'marketplace';

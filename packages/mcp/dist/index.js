@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import { AgentKit, IntermezzoWalletProvider, WalletInfoActionProvider, PayActionProvider, OptInActionProvider, StakingActionProvider, DaoActionProvider, MarketplaceActionProvider, SwapActionProvider, SocialActionProvider, SubscriptionsActionProvider, MintActionProvider, AuctionActionProvider, RaffleActionProvider, PollActionProvider, RewardsActionProvider, } from '@akta/agent-wallet';
+import { AgentKit, IntermezzoWalletProvider, WalletInfoActionProvider, PayActionProvider, OptInActionProvider, StakingActionProvider, DaoActionProvider, MarketplaceActionProvider, SwapActionProvider, SocialActionProvider, SubscriptionsActionProvider, MintActionProvider, AuctionActionProvider, RaffleActionProvider, PollActionProvider, RewardsActionProvider, } from '@akita-protocol/agent-wallet';
 import { AlgorandClient } from '@algorandfoundation/algokit-utils';
 import { createServer } from './server.js';
 /**

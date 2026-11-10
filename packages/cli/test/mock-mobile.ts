@@ -16,7 +16,7 @@
 import { io } from 'socket.io-client'
 import wrtc from '@roamhq/wrtc'
 const { RTCPeerConnection, RTCSessionDescription, RTCIceCandidate } = wrtc
-import type { AgentInstallRequest, AgentInstallResponse, ConnectErrorResponse } from '@akta/sdk/connect'
+import type { AgentInstallRequest, AgentInstallResponse, ConnectErrorResponse } from '@akita-protocol/sdk/connect'
 
 const requestId = process.argv[2]
 if (!requestId) {
