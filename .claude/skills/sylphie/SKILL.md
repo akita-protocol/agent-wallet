@@ -16,17 +16,17 @@ actions on behalf of the user through their secure escrow wallet.
 
 ### Check wallet status
 ```bash
-npx @akta/agent-wallet-cli info --env-file /Users/kylebreeding/akita/agent-wallet/.env
+npx @akita-protocol/agent-wallet-cli info --env-file /Users/kylebreeding/akita/agent-wallet/.env
 ```
 
 ### List all available actions with their input schemas
 ```bash
-npx @akta/agent-wallet-cli actions --env-file /Users/kylebreeding/akita/agent-wallet/.env
+npx @akita-protocol/agent-wallet-cli actions --env-file /Users/kylebreeding/akita/agent-wallet/.env
 ```
 
 ### Execute an action
 ```bash
-npx @akta/agent-wallet-cli exec <action-name> '<json-args>' --env-file /Users/kylebreeding/akita/agent-wallet/.env
+npx @akita-protocol/agent-wallet-cli exec <action-name> '<json-args>' --env-file /Users/kylebreeding/akita/agent-wallet/.env
 ```
 
 ## Available Actions
@@ -121,11 +121,11 @@ the escrow's allowance.
 ```bash
 # Send 1 ALGO — always include fundsRequest for the full amount
 # The SDK adds network fees automatically
-npx @akta/agent-wallet-cli exec send_payment '{"payments":[{"receiver":"ADDR...","amount":"1000000","asset":"0"}],"fundsRequest":[{"asset":"0","amount":"1000000"}]}' --env-file /Users/kylebreeding/akita/agent-wallet/.env
+npx @akita-protocol/agent-wallet-cli exec send_payment '{"payments":[{"receiver":"ADDR...","amount":"1000000","asset":"0"}],"fundsRequest":[{"asset":"0","amount":"1000000"}]}' --env-file /Users/kylebreeding/akita/agent-wallet/.env
 
 # Check total wallet balance (shared across all escrows)
-npx @akta/agent-wallet-cli exec get_wallet_balance '{"assetIds":["0"]}' --env-file /Users/kylebreeding/akita/agent-wallet/.env
+npx @akita-protocol/agent-wallet-cli exec get_wallet_balance '{"assetIds":["0"]}' --env-file /Users/kylebreeding/akita/agent-wallet/.env
 
 # Check allowance for a non-ALGO asset (info only includes ALGO allowance)
-npx @akta/agent-wallet-cli exec get_allowance_status '{"assetId":"12345"}' --env-file /Users/kylebreeding/akita/agent-wallet/.env
+npx @akita-protocol/agent-wallet-cli exec get_allowance_status '{"assetId":"12345"}' --env-file /Users/kylebreeding/akita/agent-wallet/.env
 ```

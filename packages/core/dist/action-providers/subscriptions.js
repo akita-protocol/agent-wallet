@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { SubscriptionsPluginSDK } from '@akta/sdk/wallet';
+import { SubscriptionsPluginSDK } from '@akita-protocol/sdk/wallet';
 import { ActionProvider } from './types.js';
 export class SubscriptionsActionProvider extends ActionProvider {
     name = 'subscriptions';

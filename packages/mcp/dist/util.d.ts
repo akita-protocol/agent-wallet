@@ -1,2 +1,2 @@
-export { zodToJsonSchema } from '@akta/agent-wallet';
+export { zodToJsonSchema } from '@akita-protocol/agent-wallet';
 //# sourceMappingURL=util.d.ts.map

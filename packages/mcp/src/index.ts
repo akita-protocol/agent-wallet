@@ -20,7 +20,7 @@ import {
   PollActionProvider,
   RewardsActionProvider,
   X402ActionProvider,
-} from '@akta/agent-wallet'
+} from '@akita-protocol/agent-wallet'
 import { AlgorandClient } from '@algorandfoundation/algokit-utils'
 import { createServer } from './server.js'
 

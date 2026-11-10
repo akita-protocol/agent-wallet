@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { AuctionPluginSDK } from '@akta/sdk/wallet';
+import { AuctionPluginSDK } from '@akita-protocol/sdk/wallet';
 import { ActionProvider } from './types.js';
 export class AuctionActionProvider extends ActionProvider {
     name = 'auction';

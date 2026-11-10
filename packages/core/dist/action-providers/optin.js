@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { OptInPluginSDK } from '@akta/sdk/wallet';
+import { OptInPluginSDK } from '@akita-protocol/sdk/wallet';
 import { ActionProvider } from './types.js';
 export class OptInActionProvider extends ActionProvider {
     name = 'optin';

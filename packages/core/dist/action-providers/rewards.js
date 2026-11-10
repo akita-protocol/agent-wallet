@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { RewardsPluginSDK } from '@akta/sdk/wallet';
+import { RewardsPluginSDK } from '@akita-protocol/sdk/wallet';
 import { ActionProvider } from './types.js';
 export class RewardsActionProvider extends ActionProvider {
     name = 'rewards';

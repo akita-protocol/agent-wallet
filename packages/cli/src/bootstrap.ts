@@ -17,8 +17,8 @@ import {
   RaffleActionProvider,
   PollActionProvider,
   RewardsActionProvider,
-} from '@akta/agent-wallet'
-import { getNetworkAppIds, type AkitaNetwork } from '@akta/sdk'
+} from '@akita-protocol/agent-wallet'
+import { getNetworkAppIds, type AkitaNetwork } from '@akita-protocol/sdk'
 import { AlgorandClient } from '@algorandfoundation/algokit-utils'
 
 /**

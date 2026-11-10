@@ -6,7 +6,7 @@ import chalk from 'chalk'
  * Generate the SKILL.md content for Claude Code.
  */
 export function generateSkillContent(envFilePath: string, agentName: string): string {
-  const cli = `npx @akta/agent-wallet-cli`
+  const cli = `npx @akita-protocol/agent-wallet-cli`
   const envFlag = `--env-file ${envFilePath}`
   const slug = agentName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 

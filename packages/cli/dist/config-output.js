@@ -47,7 +47,7 @@ export function generateMcpConfig(envFilePath) {
         mcpServers: {
             'akita-agent-wallet': {
                 command: 'npx',
-                args: ['@akta/agent-wallet-mcp'],
+                args: ['@akita-protocol/agent-wallet-mcp'],
                 env: {
                     ENV_FILE: envFilePath,
                 },

@@ -1,4 +1,4 @@
-import { zodToJsonSchema } from '@akta/agent-wallet'
+import { zodToJsonSchema } from '@akita-protocol/agent-wallet'
 import { bootstrapAgentKit } from '../bootstrap.js'
 
 export async function runActions(envFileFlag?: string): Promise<void> {

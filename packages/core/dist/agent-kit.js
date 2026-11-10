@@ -1,4 +1,4 @@
-import { WalletSDK } from '@akta/sdk/wallet';
+import { WalletSDK } from '@akita-protocol/sdk/wallet';
 export class AgentKit {
     walletAppId;
     escrowName;

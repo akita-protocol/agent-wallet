@@ -8,7 +8,7 @@ importers:
 
   .:
     dependencies:
-      '@akta/sdk':
+      '@akita-protocol/sdk':
         specifier: link:../akita-sc/projects/akita-sdk
         version: link:../akita-sc/projects/akita-sdk
       '@algorandfoundation/algokit-utils':
@@ -30,7 +30,7 @@ importers:
 
   packages/cli:
     dependencies:
-      '@akta/agent-wallet':
+      '@akita-protocol/agent-wallet':
         specifier: workspace:*
         version: link:../core
       chalk:
@@ -77,7 +77,7 @@ importers:
 
   packages/mcp:
     dependencies:
-      '@akta/agent-wallet':
+      '@akita-protocol/agent-wallet':
         specifier: workspace:*
         version: link:../core
       '@modelcontextprotocol/sdk':

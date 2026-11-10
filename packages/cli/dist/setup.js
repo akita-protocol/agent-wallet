@@ -13,10 +13,10 @@ import { fileURLToPath } from 'node:url';
 import chalk from 'chalk';
 import ora from 'ora';
 import prompts from 'prompts';
-// Use createRequire to load @akta/sdk's CJS build, since its ESM build has
+// Use createRequire to load @akita-protocol/sdk's CJS build, since its ESM build has
 // broken extensionless imports that Node.js cannot resolve.
 const require = createRequire(import.meta.url);
-const { encodeConnectUri } = require('@akta/sdk/connect');
+const { encodeConnectUri } = require('@akita-protocol/sdk/connect');
 import { renderQr } from './qr.js';
 import { createSignalSession } from './signal.js';
 import { writeEnvFile, printMcpConfig } from './config-output.js';

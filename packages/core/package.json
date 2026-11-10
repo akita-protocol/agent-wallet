@@ -1,5 +1,5 @@
 {
-  "name": "@akta/agent-wallet",
+  "name": "@akita-protocol/agent-wallet",
   "version": "0.0.1",
   "type": "module",
   "main": "dist/index.js",
@@ -20,5 +20,18 @@
   },
   "devDependencies": {
     "@types/node": "^22.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/akita-protocol/agent-wallet.git",
+    "directory": "packages/core"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@akita-protocol/sdk": ">=1.4.12",
+    "@algorandfoundation/algokit-utils": ">=9.0.0",
+    "algosdk": ">=3.0.0"
   }
 }

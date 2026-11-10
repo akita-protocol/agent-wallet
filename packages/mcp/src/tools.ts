@@ -1,5 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
-import type { AgentKit } from '@akta/agent-wallet'
+import type { AgentKit } from '@akita-protocol/agent-wallet'
 import { zodToJsonSchema } from './util.js'
 
 export function registerTools(server: McpServer, agentKit: AgentKit): void {
