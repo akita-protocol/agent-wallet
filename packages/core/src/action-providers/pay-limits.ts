@@ -5,12 +5,13 @@ type Cached = { revision: bigint; start: bigint; limits: Promise<PayLimitTrees |
 /**
  * The trees the agent's Pay grant limits it to, for paying with proofs.
  *
- * A Pay grant can carry a policy in Meta: the roots of a merkle tree of the addresses it may pay
- * and one of the assets, with the full lists published (to IPFS) at a URI the policy names. With
- * more than one entry in a tree, each payment must carry proofs, so the agent fetches the lists
- * once, checks they rebuild the policy's roots, and keeps the trees until the policy changes.
- * No policy, or a Pay deployment that predates policies or reads the earlier list format, needs
- * no proofs.
+ * A Pay grant can carry a policy in Meta naming the addresses it may pay and the assets it may
+ * send. Short lists (about 30 addresses) are held in the policy itself and need nothing from the
+ * agent. Longer ones are the roots of two merkle trees, with the full lists published (to IPFS) at
+ * a URI the policy names; with more than one entry in a tree each payment must carry proofs, so
+ * the agent fetches the lists once, checks they rebuild the policy's roots, and keeps the trees
+ * until the policy changes. No policy, a list policy, or a Pay deployment that predates policies
+ * needs no proofs.
  */
 export class PayLimitsResolver {
   private cache = new Map<string, Cached>()
