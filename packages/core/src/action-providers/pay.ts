@@ -1,11 +1,13 @@
 import { z } from 'zod'
 import { PayPluginSDK } from '@akta/sdk/wallet'
 import { ActionProvider, type Action } from './types.js'
+import { PayLimitsResolver } from './pay-limits.js'
 
 export class PayActionProvider extends ActionProvider {
   readonly name = 'pay'
 
   private payPlugin: PayPluginSDK | null = null
+  private payLimits: PayLimitsResolver | null = null
 
   override async initialize(agentKit: import('../agent-kit.js').AgentKit): Promise<void> {
     await super.initialize(agentKit)
@@ -13,6 +15,7 @@ export class PayActionProvider extends ActionProvider {
       factoryParams: { appId: agentKit.networkAppIds?.payPlugin },
       algorand: agentKit.algorand,
     })
+    this.payLimits = new PayLimitsResolver(this.payPlugin)
   }
 
   getActions(): Action[] {
@@ -67,10 +70,18 @@ export class PayActionProvider extends ActionProvider {
           const agentAddress = await this.agentKit.walletProvider.getAddress()
           const agentSigner = this.agentKit.walletProvider.getSigner()
 
+          // A Pay grant limited by a merkle policy needs proofs for each payment.
+          const limits = await this.payLimits!.forGrant({
+            wallet: this.agentKit.wallet.appId,
+            caller: agentAddress,
+            escrow: this.agentKit.escrowName,
+          })
+
           const payCall = this.payPlugin!.pay({
             sender: agentAddress,
             signer: agentSigner,
             payments,
+            ...(limits ? { limits } : {}),
           })
 
           const result = await this.agentKit.wallet.usePlugin({
