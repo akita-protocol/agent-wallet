@@ -4,9 +4,8 @@
 !.env.example
 .vault-credentials.json
 
-# Generated Claude skills
-.claude/skills/*.md
-.claude/skills/sylphie/
+# Generated Claude skills (written by the setup wizard, with this machine's paths)
+.claude/skills/
 
 # Dependencies
 node_modules/
