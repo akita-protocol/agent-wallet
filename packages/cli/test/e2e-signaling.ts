@@ -6,8 +6,8 @@
  * joins via link, WebRTC data channel is established, AgentInstallRequest is
  * sent, and a mock AgentInstallResponse is received.
  *
- * Requires a local signal server on localhost:3000 (from the repository root):
- *   pnpm signal-server
+ * Requires the test signal server running on localhost:3000:
+ *   npx tsx test/signal-server.ts
  *
  * Usage:
  *   npx tsx test/e2e-signaling.ts

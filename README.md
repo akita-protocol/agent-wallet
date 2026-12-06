@@ -328,24 +328,20 @@ agent-wallet/
 │   │       ├── tools.ts            # Register actions as MCP tools
 │   │       ├── resources.ts        # Wallet config/balance/allowance resources
 │   │       └── prompts.ts          # wallet-overview, send-payment prompts
-│   ├── cli/                        # @akta/agent-wallet-cli
-│   │   ├── src/
-│   │   │   ├── index.ts            # CLI entry point and command routing
-│   │   │   ├── setup.ts            # Interactive setup wizard
-│   │   │   ├── bootstrap.ts        # Load .env and create AgentKit
-│   │   │   ├── config-output.ts    # .env and MCP config generation
-│   │   │   ├── skill-output.ts     # Claude Code SKILL.md generation
-│   │   │   ├── signal.ts           # WebRTC signaling (liquid-auth)
-│   │   │   └── commands/
-│   │   │       ├── info.ts         # Wallet status
-│   │   │       ├── actions.ts      # List actions
-│   │   │       └── exec.ts         # Execute action
-│   │   └── docker/
-│   │       └── docker-compose.yml  # Vault + Pawn services
-│   └── signal-server/              # @akta/signal-server (signal.akita.community)
-│       ├── src/server.ts           # Socket.IO relay for connect sessions
-│       ├── src/index.ts            # Entry point, env config
-│       └── Dockerfile              # Production image (build from the repo root)
+│   └── cli/                        # @akta/agent-wallet-cli
+│       ├── src/
+│       │   ├── index.ts            # CLI entry point and command routing
+│       │   ├── setup.ts            # Interactive setup wizard
+│       │   ├── bootstrap.ts        # Load .env and create AgentKit
+│       │   ├── config-output.ts    # .env and MCP config generation
+│       │   ├── skill-output.ts     # Claude Code SKILL.md generation
+│       │   ├── signal.ts           # WebRTC signaling (liquid-auth)
+│       │   └── commands/
+│       │       ├── info.ts         # Wallet status
+│       │       ├── actions.ts      # List actions
+│       │       └── exec.ts         # Execute action
+│       └── docker/
+│           └── docker-compose.yml  # Vault + Pawn services
 └── package.json                    # Root monorepo config
 ```
 
@@ -423,20 +419,6 @@ cd packages/cli && npx tsx test/e2e-signaling.ts    # terminal 2
 ```
 
 To drive `pnpm setup` by hand without a phone, run `npx tsx packages/cli/test/mock-mobile.ts '<liquid:// URI>'` with the URI printed under the QR code.
-
-### Signal server
-
-`packages/signal-server` is the relay behind `signal.akita.community`. The CLI (offerer) and the Akita app (answerer) each `link` to a room named by the session's `requestId`, and the server forwards `offer-description`, `answer-description`, `offer-candidate` and `answer-candidate` between them until the WebRTC data channel opens. It never sees the QR secret, so it can't read or forge the install request.
-
-A room holds two sockets, a socket links to one room, unlinked sockets are dropped after a minute and every socket after 15 minutes. Messages are capped at 64 KB, events are rate-limited, and connections are capped per client address. Rooms are kept in memory, so run one replica.
-
-```bash
-pnpm signal-server                                           # local, on :3000
-pnpm --filter @akta/signal-server test
-docker build -f packages/signal-server/Dockerfile -t akita-signal .
-```
-
-The image listens on port 5000 and answers `GET /` and `GET /healthz` with 200. Set `TRUST_PROXY=true` behind Cloudflare or an ingress so the per-address cap counts real clients (`CF-Connecting-IP`, then `X-Forwarded-For`). Other settings are listed in `packages/signal-server/src/index.ts`.
 
 ### Publishing
 
