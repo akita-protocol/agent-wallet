@@ -1,6 +1,6 @@
 import type { AlgorandClient } from '@algorandfoundation/algokit-utils/types/algorand-client'
-import type { NetworkAppIds } from '@akta/sdk'
-import { WalletSDK } from '@akta/sdk/wallet'
+import type { NetworkAppIds } from '@akita-protocol/sdk'
+import { WalletSDK } from '@akita-protocol/sdk/wallet'
 import type { AgentKitConfig } from './types.js'
 import type { WalletProvider } from './wallet-provider/types.js'
 import type { Action, ActionProvider } from './action-providers/types.js'
@@ -72,6 +72,23 @@ export class AgentKit {
     kit.actionProviders = initialized
 
     return kit
+  }
+
+  /**
+   * The account the escrow spends from: the escrow's own address, or the wallet's controlled
+   * address when the agent has no named escrow. Plugins act as this account, so it is the one
+   * that holds funds, opts in to assets and appears in lists such as HyperSwap participants.
+   */
+  async getSpendingAddress(): Promise<string> {
+    if (this.escrowName === '') return this.getWalletAddress()
+    return (await this.wallet.getEscrow(this.escrowName)).address.toString()
+  }
+
+  /** The wallet's main (controlled) account, which holds the funds allowances draw from. */
+  async getWalletAddress(): Promise<string> {
+    const controlled = await this.wallet.client.state.global.controlledAddress()
+    if (!controlled) throw new Error(`Wallet ${this.walletAppId} has no controlled address`)
+    return controlled.toString()
   }
 
   /** Get all actions from all registered providers */

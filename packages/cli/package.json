@@ -1,6 +1,13 @@
 {
   "name": "@akta/agent-wallet-cli",
-  "version": "0.0.1",
+  "version": "0.1.0",
+  "description": "Setup wizard that connects an AI agent to an Akita account",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/akita-protocol/agent-wallet.git",
+    "directory": "packages/cli"
+  },
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -13,13 +20,28 @@
       "import": "./dist/index.js"
     }
   },
+  "files": [
+    "dist",
+    "docker"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "tsc",
     "clean": "rm -rf dist/",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "pnpm run clean && pnpm run build"
   },
   "dependencies": {
-    "@akta/agent-wallet": "workspace:*",
+    "@akita-protocol/sdk": "^2.3.1",
+    "@akta/agent-wallet": "workspace:^",
+    "@algorandfoundation/algokit-utils": "^9.2.2",
+    "@roamhq/wrtc": "^0.9.1",
+    "algosdk": "^3.7.0",
     "chalk": "^5.4.0",
     "ora": "^8.0.0",
     "prompts": "^2.4.2",
@@ -27,10 +49,10 @@
     "socket.io-client": "^4.7.0"
   },
   "devDependencies": {
-    "@roamhq/wrtc": "^0.9.1",
     "@types/node": "^22.0.0",
     "@types/prompts": "^2.4.9",
     "@types/qrcode-terminal": "^0.12.2",
-    "socket.io": "^4.8.3"
+    "socket.io": "^4.8.3",
+    "typescript": "^5.8.0"
   }
 }

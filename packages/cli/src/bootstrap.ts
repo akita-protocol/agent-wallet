@@ -17,8 +17,9 @@ import {
   RaffleActionProvider,
   PollActionProvider,
   RewardsActionProvider,
+  X402ActionProvider,
 } from '@akta/agent-wallet'
-import { getNetworkAppIds, type AkitaNetwork } from '@akta/sdk'
+import { getNetworkAppIds, setCurrentNetwork, type AkitaNetwork } from '@akita-protocol/sdk'
 import { AlgorandClient } from '@algorandfoundation/algokit-utils'
 
 /**
@@ -106,6 +107,10 @@ export async function bootstrapAgentKit(envFileFlag?: string): Promise<AgentKit>
   const walletProvider = createWalletProvider()
 
   const network = (process.env.ALGORAND_NETWORK || 'mainnet') as AkitaNetwork
+  if (!['localnet', 'testnet', 'mainnet'].includes(network)) {
+    throw new Error(`ALGORAND_NETWORK must be localnet, testnet or mainnet, got "${network}"`)
+  }
+  setCurrentNetwork(network)
   const networkAppIds = getNetworkAppIds(network)
 
   return AgentKit.from({
@@ -129,6 +134,7 @@ export async function bootstrapAgentKit(envFileFlag?: string): Promise<AgentKit>
       new RaffleActionProvider(),
       new PollActionProvider(),
       new RewardsActionProvider(),
+      new X402ActionProvider(),
     ],
   })
 }

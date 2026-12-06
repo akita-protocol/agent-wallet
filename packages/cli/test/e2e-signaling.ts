@@ -17,10 +17,14 @@ import { createSignalSession } from '../src/signal.js'
 import { io } from 'socket.io-client'
 import wrtc from '@roamhq/wrtc'
 const { RTCPeerConnection, RTCSessionDescription, RTCIceCandidate } = wrtc
-import type {
-  AgentInstallRequest,
-  AgentInstallResponse,
-} from '@akta/sdk/connect'
+import {
+  authenticateConnectMessage,
+  createNonceTracker,
+  verifyConnectMessage,
+  type AgentInstallRequest,
+  type AgentInstallResponse,
+  type AuthenticatedConnectEnvelope,
+} from '@akita-protocol/sdk/connect'
 
 const SERVER = 'http://localhost:3000'
 
@@ -79,6 +83,8 @@ async function runTest() {
     }
   })
 
+  const consumeNonce = createNonceTracker()
+
   // Handle incoming data channel
   mobilePc.ondatachannel = (event: { channel: ReturnType<typeof mobilePc.createDataChannel> }) => {
     const dc = event.channel
@@ -89,7 +95,13 @@ async function runTest() {
     }
 
     dc.onmessage = (msgEvent: { data: string }) => {
-      const request = JSON.parse(msgEvent.data) as AgentInstallRequest
+      // The app reads the secret from the QR code and refuses anything that fails the MAC.
+      const request = verifyConnectMessage({
+        envelope: JSON.parse(msgEvent.data) as AuthenticatedConnectEnvelope<AgentInstallRequest>,
+        requestId: session.requestId,
+        secret: session.secret,
+        consumeNonce,
+      })
       console.log(`[Mobile] Received install request for agent "${request.agent.name}"`)
       console.log(`[Mobile]   Network: ${request.network}`)
       console.log(`[Mobile]   Plugins: ${request.plugins.map(p => p.id).join(', ')}`)
@@ -102,7 +114,11 @@ async function runTest() {
         escrowAddress: 'TEST_ESCROW_ADDR',
         network: request.network,
       }
-      dc.send(JSON.stringify(response))
+      dc.send(JSON.stringify(authenticateConnectMessage({
+        requestId: session.requestId,
+        secret: session.secret,
+        payload: response,
+      })))
       console.log('[Mobile] Sent mock response')
     }
   }

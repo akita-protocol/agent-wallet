@@ -35,27 +35,17 @@ export function registerResources(server: McpServer, agentKit: AgentKit): void {
   server.resource(
     'wallet-balance',
     'wallet://balance/{assetId}',
-    { description: 'Get the balance of a specific asset in the escrow (use 0 for ALGO)' },
+    {
+      description:
+        'Balances of one asset (use 0 for ALGO) in the wallet\'s main account, which allowances draw from, ' +
+        'and in the agent\'s escrow',
+    },
     async (uri) => {
       const assetIdStr = uri.pathname.split('/').pop() || '0'
-      const assetId = BigInt(assetIdStr)
-      const balances = await agentKit.wallet.balance([assetId])
+      const text = await agentKit.executeAction('get_wallet_balance', { assetIds: [assetIdStr] })
 
       return {
-        contents: [
-          {
-            uri: uri.href,
-            mimeType: 'application/json',
-            text: JSON.stringify(
-              {
-                assetId: assetId.toString(),
-                balance: balances[0].toString(),
-              },
-              null,
-              2,
-            ),
-          },
-        ],
+        contents: [{ uri: uri.href, mimeType: 'application/json', text }],
       }
     },
   )

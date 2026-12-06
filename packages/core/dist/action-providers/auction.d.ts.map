@@ -1,1 +1,0 @@
-{"version":3,"file":"auction.d.ts","sourceRoot":"","sources":["../../src/action-providers/auction.ts"],"names":[],"mappings":"AAEA,OAAO,EAAE,cAAc,EAAE,KAAK,MAAM,EAAE,MAAM,YAAY,CAAA;AAExD,qBAAa,qBAAsB,SAAQ,cAAc;IACvD,QAAQ,CAAC,IAAI,aAAY;IAEzB,OAAO,CAAC,MAAM,CAAgC;IAE/B,UAAU,CAAC,QAAQ,EAAE,OAAO,iBAAiB,EAAE,QAAQ,GAAG,OAAO,CAAC,IAAI,CAAC;IAQtF,UAAU,IAAI,MAAM,EAAE;CA2CvB"}

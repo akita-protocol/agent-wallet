@@ -7,22 +7,38 @@
  * and sends back a mock AgentInstallResponse.
  *
  * Usage:
- *   npx tsx test/mock-mobile.ts <requestId>
+ *   npx tsx test/mock-mobile.ts '<liquid:// URI>'
  *
- * The requestId is printed by the CLI when it displays the QR code.
- * Copy it from the CLI output and pass it as an argument.
+ * The CLI prints the URI under the QR code. It carries the requestId and the
+ * secret that authenticates every message.
  */
 
 import { io } from 'socket.io-client'
 import wrtc from '@roamhq/wrtc'
 const { RTCPeerConnection, RTCSessionDescription, RTCIceCandidate } = wrtc
-import type { AgentInstallRequest, AgentInstallResponse, ConnectErrorResponse } from '@akta/sdk/connect'
+import {
+  authenticateConnectMessage,
+  createNonceTracker,
+  decodeConnectUri,
+  verifyConnectMessage,
+  type AgentInstallRequest,
+  type AgentInstallResponse,
+  type AuthenticatedConnectEnvelope,
+  type ConnectErrorResponse,
+  type ConnectResponse,
+} from '@akita-protocol/sdk/connect'
 
-const requestId = process.argv[2]
-if (!requestId) {
-  console.error('Usage: npx tsx test/mock-mobile.ts <requestId>')
+if (!process.argv[2]) {
+  console.error("Usage: npx tsx test/mock-mobile.ts '<liquid:// URI>'")
   process.exit(1)
 }
+const { requestId, secret } = decodeConnectUri(process.argv[2])
+if (!secret) {
+  console.error('The URI has no secret; v3 connections need one')
+  process.exit(1)
+}
+const consumeNonce = createNonceTracker()
+const seal = (payload: ConnectResponse) => JSON.stringify(authenticateConnectMessage({ requestId, secret, payload }))
 
 const SERVER = process.env.SIGNAL_SERVER || 'http://localhost:3000'
 console.log(`Connecting to ${SERVER} with requestId: ${requestId}`)
@@ -92,7 +108,12 @@ pc.ondatachannel = (event: { channel: ReturnType<typeof pc.createDataChannel> })
     console.log('[data] Received message:', msgEvent.data)
 
     try {
-      const request = JSON.parse(msgEvent.data) as AgentInstallRequest
+      const request = verifyConnectMessage({
+        envelope: JSON.parse(msgEvent.data) as AuthenticatedConnectEnvelope<AgentInstallRequest>,
+        requestId,
+        secret,
+        consumeNonce,
+      })
 
       if (request.type === 'agent-install') {
         console.log()
@@ -113,7 +134,7 @@ pc.ondatachannel = (event: { channel: ReturnType<typeof pc.createDataChannel> })
           network: request.network,
         }
         console.log('[data] Sending mock response:', JSON.stringify(response))
-        dc.send(JSON.stringify(response))
+        dc.send(seal(response))
 
         // Clean up after a short delay
         setTimeout(() => {

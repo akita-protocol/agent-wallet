@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { PollPluginSDK } from '@akta/sdk/wallet'
+import { PollPluginSDK } from '@akita-protocol/sdk/wallet'
 import { ActionProvider, type Action } from './types.js'
 
 export class PollActionProvider extends ActionProvider {

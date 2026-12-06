@@ -1,6 +1,13 @@
 {
   "name": "@akta/agent-wallet",
-  "version": "0.0.1",
+  "version": "0.1.0",
+  "description": "Algorand agent wallet SDK: composable action providers that let AI agents act through an Akita account",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/akita-protocol/agent-wallet.git",
+    "directory": "packages/core"
+  },
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -10,15 +17,34 @@
       "import": "./dist/index.js"
     }
   },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "tsc",
     "clean": "rm -rf dist/",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "pnpm run clean && pnpm run build"
   },
   "dependencies": {
     "zod": "^3.25.0"
   },
+  "peerDependencies": {
+    "@akita-protocol/sdk": "^2.3.1",
+    "@algorandfoundation/algokit-utils": "^9.2.2",
+    "algosdk": "^3.7.0"
+  },
   "devDependencies": {
-    "@types/node": "^22.0.0"
+    "@akita-protocol/sdk": "2.3.1",
+    "@algorandfoundation/algokit-utils": "9.2.3",
+    "algosdk": "3.9.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.8.0"
   }
 }

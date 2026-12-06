@@ -9,13 +9,25 @@
  * - The mobile app is the "answerer": calls link() to join, creates answer
  *
  * Uses @roamhq/wrtc to provide WebRTC in Node.js.
+ *
+ * Messages on the data channel are v3 authenticated envelopes: each carries an HMAC made with a
+ * secret that only travels in the QR code, so the signaling server cannot read the secret or
+ * forge or replay a message.
  */
 
 import { randomUUID } from 'node:crypto'
 import { io, type Socket } from 'socket.io-client'
 import wrtc from '@roamhq/wrtc'
 const { RTCPeerConnection, RTCSessionDescription, RTCIceCandidate } = wrtc
-import type { ConnectRequest, ConnectResponse } from '@akta/sdk/connect'
+import {
+  authenticateConnectMessage,
+  createConnectSecret,
+  createNonceTracker,
+  verifyConnectMessage,
+  type AuthenticatedConnectEnvelope,
+  type ConnectRequest,
+  type ConnectResponse,
+} from '@akita-protocol/sdk/connect'
 
 // ---------------------------------------------------------------------------
 // Types
@@ -24,6 +36,8 @@ import type { ConnectRequest, ConnectResponse } from '@akta/sdk/connect'
 export interface SignalSession {
   /** The requestId that identifies this session on the signaling server. */
   requestId: string
+  /** The HMAC secret for this session. Put it in the QR code only, never on the signaling server. */
+  secret: string
   /** Send a connect request to the peer over the data channel. */
   sendRequest(request: ConnectRequest): void
   /** Wait for the data channel to open, send the request, and wait for a response. */
@@ -47,7 +61,8 @@ export interface SignalSession {
  * @returns A SignalSession with a requestId and methods to exchange data.
  */
 export async function createSignalSession(origin: string): Promise<SignalSession> {
-  const serverUrl = origin.startsWith('http') ? origin : `http://${origin}`
+  const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)
+  const serverUrl = origin.startsWith('http') ? origin : `${local ? 'http' : 'https'}://${origin}`
 
   const socket: Socket = io(serverUrl, {
     transports: ['websocket'],
@@ -75,6 +90,8 @@ export async function createSignalSession(origin: string): Promise<SignalSession
 
   // Generate requestId client-side (liquid-auth convention)
   const requestId = randomUUID()
+  const secret = createConnectSecret()
+  const consumeNonce = createNonceTracker()
 
   // Set up WebRTC peer connection
   const pc = new RTCPeerConnection({
@@ -106,13 +123,14 @@ export async function createSignalSession(origin: string): Promise<SignalSession
 
   dc.onmessage = (event: { data: string }) => {
     try {
-      const data = JSON.parse(event.data) as ConnectResponse
+      const envelope = JSON.parse(event.data) as AuthenticatedConnectEnvelope<ConnectResponse>
+      const data = verifyConnectMessage({ envelope, requestId, secret, consumeNonce })
       if (responseResolve) {
         responseResolve(data)
         responseResolve = null
       }
     } catch {
-      // Ignore non-JSON messages
+      // Ignore messages that are not JSON or fail authentication
     }
   }
 
@@ -167,12 +185,13 @@ export async function createSignalSession(origin: string): Promise<SignalSession
 
   return {
     requestId,
+    secret,
 
     sendRequest(request: ConnectRequest): void {
       if (!dcOpen) {
         throw new Error('Data channel is not open yet')
       }
-      dc.send(JSON.stringify(request))
+      dc.send(JSON.stringify(authenticateConnectMessage({ requestId, secret, payload: request })))
     },
 
     async waitForResponse(timeoutMs = 120_000): Promise<ConnectResponse> {

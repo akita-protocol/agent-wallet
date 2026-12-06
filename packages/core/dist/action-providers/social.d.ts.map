@@ -1,1 +1,0 @@
-{"version":3,"file":"social.d.ts","sourceRoot":"","sources":["../../src/action-providers/social.ts"],"names":[],"mappings":"AAEA,OAAO,EAAE,cAAc,EAAE,KAAK,MAAM,EAAE,MAAM,YAAY,CAAA;AAExD,qBAAa,oBAAqB,SAAQ,cAAc;IACtD,QAAQ,CAAC,IAAI,YAAW;IAExB,OAAO,CAAC,MAAM,CAA+B;IAE9B,UAAU,CAAC,QAAQ,EAAE,OAAO,iBAAiB,EAAE,QAAQ,GAAG,OAAO,CAAC,IAAI,CAAC;IAQtF,UAAU,IAAI,MAAM,EAAE;CAgFvB"}

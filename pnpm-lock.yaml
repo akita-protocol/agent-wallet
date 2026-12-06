@@ -7,19 +7,6 @@ settings:
 importers:
 
   .:
-    dependencies:
-      '@akta/sdk':
-        specifier: link:../akita-sc/projects/akita-sdk
-        version: link:../akita-sc/projects/akita-sdk
-      '@algorandfoundation/algokit-utils':
-        specifier: 9.1.2
-        version: 9.1.2(algosdk@3.5.2)
-      '@noble/hashes':
-        specifier: ^1.8.0
-        version: 1.8.0
-      algosdk:
-        specifier: 3.5.2
-        version: 3.5.2
     devDependencies:
       tsx:
         specifier: ^4.21.0
@@ -30,9 +17,21 @@ importers:
 
   packages/cli:
     dependencies:
+      '@akita-protocol/sdk':
+        specifier: ^2.3.1
+        version: 2.3.1(@algorandfoundation/algokit-utils@9.2.3(algosdk@3.9.0))(algosdk@3.9.0)
       '@akta/agent-wallet':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../core
+      '@algorandfoundation/algokit-utils':
+        specifier: ^9.2.2
+        version: 9.2.3(algosdk@3.9.0)
+      '@roamhq/wrtc':
+        specifier: ^0.9.1
+        version: 0.9.1
+      algosdk:
+        specifier: ^3.7.0
+        version: 3.9.0
       chalk:
         specifier: ^5.4.0
         version: 5.6.2
@@ -49,9 +48,6 @@ importers:
         specifier: ^4.7.0
         version: 4.8.3
     devDependencies:
-      '@roamhq/wrtc':
-        specifier: ^0.9.1
-        version: 0.9.1
       '@types/node':
         specifier: ^22.0.0
         version: 22.19.11
@@ -64,6 +60,9 @@ importers:
       socket.io:
         specifier: ^4.8.3
         version: 4.8.3
+      typescript:
+        specifier: ^5.8.0
+        version: 5.9.3
 
   packages/core:
     dependencies:
@@ -71,18 +70,39 @@ importers:
         specifier: ^3.25.0
         version: 3.25.76
     devDependencies:
+      '@akita-protocol/sdk':
+        specifier: 2.3.1
+        version: 2.3.1(@algorandfoundation/algokit-utils@9.2.3(algosdk@3.9.0))(algosdk@3.9.0)
+      '@algorandfoundation/algokit-utils':
+        specifier: 9.2.3
+        version: 9.2.3(algosdk@3.9.0)
       '@types/node':
         specifier: ^22.0.0
         version: 22.19.11
+      algosdk:
+        specifier: 3.9.0
+        version: 3.9.0
+      typescript:
+        specifier: ^5.8.0
+        version: 5.9.3
 
   packages/mcp:
     dependencies:
+      '@akita-protocol/sdk':
+        specifier: ^2.3.1
+        version: 2.3.1(@algorandfoundation/algokit-utils@9.2.3(algosdk@3.9.0))(algosdk@3.9.0)
       '@akta/agent-wallet':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../core
+      '@algorandfoundation/algokit-utils':
+        specifier: ^9.2.2
+        version: 9.2.3(algosdk@3.9.0)
       '@modelcontextprotocol/sdk':
         specifier: ^1.12.0
         version: 1.26.0(zod@3.25.76)
+      algosdk:
+        specifier: ^3.7.0
+        version: 3.9.0
       zod:
         specifier: ^3.25.0
         version: 3.25.76
@@ -90,14 +110,23 @@ importers:
       '@types/node':
         specifier: ^22.0.0
         version: 22.19.11
+      typescript:
+        specifier: ^5.8.0
+        version: 5.9.3
 
 packages:
 
-  '@algorandfoundation/algokit-utils@9.1.2':
-    resolution: {integrity: sha512-gZTg9H5FAce+QcT79y8Eun8by+MtlgocYjIUvP2ahh2O0U0HCcTSjVux5lQZj5+EsSaL3sR0p+BmjXnPAMplbA==}
-    engines: {node: '>=20.0'}
+  '@akita-protocol/sdk@2.3.1':
+    resolution: {integrity: sha512-dUaH/ajpArzEhrKVyzkXstLT4Q5YvsQXWOLNYWRU5MEKtEjstTCtvuz2YorI96zCkETfS3MntsvAFuLMG5grUw==}
     peerDependencies:
-      algosdk: ^3.0.0
+      '@algorandfoundation/algokit-utils': ^9.2.2
+      algosdk: ^3.7.0
+
+  '@algorandfoundation/algokit-utils@9.2.3':
+    resolution: {integrity: sha512-si0JE/zw/7dB8UkVFpPXwlHrQ7+vVV1JIhi9wHdaoTBn5X+VLigN0p4cy3silbTb23IecQSkn8XS+yQbHlAspA==}
+    engines: {node: '>=22.0'}
+    peerDependencies:
+      algosdk: ^3.5.2
 
   '@esbuild/aix-ppc64@0.27.3':
     resolution: {integrity: sha512-9fJMTNFTWZMh5qwrBItuziu834eOCUcEqymSH7pY+zoMVEZg3gcPuBNxH1EvfVYe9h0x/Ptw8KBzv7qxb7l8dg==}
@@ -271,9 +300,9 @@ packages:
       '@cfworker/json-schema':
         optional: true
 
-  '@noble/hashes@1.8.0':
-    resolution: {integrity: sha512-jCs9ldd7NwzpgXDIf6P3+NrHh9/sD6CQdxHyjQI+h/6rDNo88ypBxxz45UDuZHz9r3tNz7N/VInSVoVdtXEI4A==}
-    engines: {node: ^14.21.3 || >=16}
+  '@noble/hashes@2.4.0':
+    resolution: {integrity: sha512-X5XaVWZIBCT7HHZGm5I7ZQXDwLG+bGXuSrMQAW+7Zvl87h1kmc1ZB1VSRJcpUfoUrGQp4Fkoxm5kZ+Ms+aW+eA==}
+    engines: {node: '>= 20.19.0'}
 
   '@roamhq/wrtc-darwin-arm64@0.9.1':
     resolution: {integrity: sha512-+g0+nLeZrsAeuzD663y9wbkRns8s/u5nMt/swiUa0G0mQaIRc7zSe77gRGd3E4lMgQ2VyUMV607SCM1OjVdmyg==}
@@ -341,9 +370,9 @@ packages:
     resolution: {integrity: sha512-08k7pBQnkaUB5p+jL7f1TRaUIlTSDE0cesFu1mD7llLao+1cAhtvvZmGE3OnisTd0xOn118QMw74SRqddqaYvw==}
     engines: {node: '>= 14'}
 
-  algosdk@3.5.2:
-    resolution: {integrity: sha512-frhGtZl1JvfrLRKmMvUm880wj4OiWsWo2FhbreNWh7pdFsKuWPj60fV682wt/CYefLI70iwHavPOwGBkTVt0VA==}
-    engines: {node: '>=18.0.0'}
+  algosdk@3.9.0:
+    resolution: {integrity: sha512-v6DoM9UNWVmoKAhF9a/jQa6TnvCB5kf+lDlURdS3Qn1gLGxmEtkLmW5aUzBzgJXp18euvm8eS/0bNYFdB9bcVQ==}
+    engines: {node: '>=22.0'}
 
   ansi-regex@6.2.2:
     resolution: {integrity: sha512-Bq3SmSpyFHaWjPk8If9yc6svM8c56dB5BAtW4Qbw5jHTwwXXcTLoRMkpDJp6VL0XzlWaCHTXrkFURMYmD0sLqg==}
@@ -897,9 +926,15 @@ packages:
 
 snapshots:
 
-  '@algorandfoundation/algokit-utils@9.1.2(algosdk@3.5.2)':
+  '@akita-protocol/sdk@2.3.1(@algorandfoundation/algokit-utils@9.2.3(algosdk@3.9.0))(algosdk@3.9.0)':
     dependencies:
-      algosdk: 3.5.2
+      '@algorandfoundation/algokit-utils': 9.2.3(algosdk@3.9.0)
+      '@noble/hashes': 2.4.0
+      algosdk: 3.9.0
+
+  '@algorandfoundation/algokit-utils@9.2.3(algosdk@3.9.0)':
+    dependencies:
+      algosdk: 3.9.0
       buffer: 6.0.3
 
   '@esbuild/aix-ppc64@0.27.3':
@@ -1006,7 +1041,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@noble/hashes@1.8.0': {}
+  '@noble/hashes@2.4.0': {}
 
   '@roamhq/wrtc-darwin-arm64@0.9.1':
     optional: true
@@ -1072,7 +1107,7 @@ snapshots:
 
   algorand-msgpack@1.1.0: {}
 
-  algosdk@3.5.2:
+  algosdk@3.9.0:
     dependencies:
       algorand-msgpack: 1.1.0
       hi-base32: 0.5.1

@@ -1,10 +1,34 @@
 import { z } from 'zod'
-import { bytesToBase64 } from 'algosdk'
-import { PayPluginSDK } from '@akta/sdk/wallet'
+import { bytesToBase64, type Transaction, type TransactionSigner } from 'algosdk'
+import { PayPluginSDK } from '@akita-protocol/sdk/wallet'
 import { ActionProvider, type Action } from './types.js'
 import { PayLimitsResolver } from './pay-limits.js'
 import { buildNetworkId, x402Fetch } from '../x402/client.js'
 import type { PaymentRequirements, PaymentHeader } from '../x402/types.js'
+
+type PreparedGroup = {
+  transactions: Transaction[]
+  signers: TransactionSigner[]
+}
+
+/** Signs every transaction in a prepared group, calling each distinct signer once. */
+async function signPreparedGroup(group: PreparedGroup | undefined): Promise<Uint8Array[]> {
+  if (!group) throw new Error('The wallet built no transaction group for this payment')
+  const bySigner = new Map<TransactionSigner, number[]>()
+  group.signers.forEach((signer, i) => {
+    const indexes = bySigner.get(signer)
+    if (indexes) indexes.push(i)
+    else bySigner.set(signer, [i])
+  })
+  const signed: Uint8Array[] = new Array(group.transactions.length)
+  for (const [signer, indexes] of bySigner) {
+    const parts = await signer(group.transactions, indexes)
+    indexes.forEach((txnIndex, j) => {
+      signed[txnIndex] = parts[j]
+    })
+  }
+  return signed
+}
 
 export class X402ActionProvider extends ActionProvider {
   readonly name = 'x402'
@@ -112,8 +136,8 @@ export class X402ActionProvider extends ActionProvider {
               ...(fundsRequest ? { fundsRequest } : {}),
             })
 
-            // Extract signed transaction bytes from the first ATC
-            const signedTxns = await buildResult.atcs[0].gatherSignatures()
+            // Sign the first validity window without sending it: the server submits the group.
+            const signedTxns = await signPreparedGroup(buildResult.windows[0])
 
             return {
               x402Version: 2,

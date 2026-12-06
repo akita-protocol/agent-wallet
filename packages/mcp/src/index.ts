@@ -1,4 +1,9 @@
 #!/usr/bin/env node
+// stdout carries the MCP protocol, so anything a dependency logs must go to stderr instead.
+console.log = console.error
+console.info = console.error
+console.debug = console.error
+
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
@@ -21,6 +26,7 @@ import {
   RewardsActionProvider,
   X402ActionProvider,
 } from '@akta/agent-wallet'
+import { getNetworkAppIds, setCurrentNetwork, type AkitaNetwork } from '@akita-protocol/sdk'
 import { AlgorandClient } from '@algorandfoundation/algokit-utils'
 import { createServer } from './server.js'
 
@@ -55,6 +61,16 @@ function loadEnvFile(): void {
   }
 }
 
+const NETWORKS: readonly AkitaNetwork[] = ['localnet', 'testnet', 'mainnet']
+
+function readNetwork(): AkitaNetwork {
+  const network = (process.env.ALGORAND_NETWORK || 'mainnet') as AkitaNetwork
+  if (!NETWORKS.includes(network)) {
+    throw new Error(`ALGORAND_NETWORK must be one of ${NETWORKS.join(', ')}, got "${network}"`)
+  }
+  return network
+}
+
 function requireEnv(name: string): string {
   const value = process.env[name]
   if (!value) {
@@ -82,6 +98,8 @@ async function main() {
   const escrowName = requireEnv('ESCROW_NAME')
 
   // Optional: Algorand network config
+  const network = readNetwork()
+  setCurrentNetwork(network)
   const algodUrl = process.env.ALGOD_SERVER || 'https://mainnet-api.algonode.cloud'
   const algodToken = process.env.ALGOD_TOKEN || ''
   const algodPort = process.env.ALGOD_PORT ? parseInt(process.env.ALGOD_PORT) : undefined
@@ -104,6 +122,7 @@ async function main() {
     escrowName,
     walletProvider,
     algorand,
+    networkAppIds: getNetworkAppIds(network),
     actionProviders: [
       new WalletInfoActionProvider(),
       new PayActionProvider(),

@@ -1,1 +1,0 @@
-{"version":3,"file":"optin.d.ts","sourceRoot":"","sources":["../../src/action-providers/optin.ts"],"names":[],"mappings":"AAEA,OAAO,EAAE,cAAc,EAAE,KAAK,MAAM,EAAE,MAAM,YAAY,CAAA;AAExD,qBAAa,mBAAoB,SAAQ,cAAc;IACrD,QAAQ,CAAC,IAAI,WAAU;IAEvB,OAAO,CAAC,WAAW,CAA8B;IAElC,UAAU,CAAC,QAAQ,EAAE,OAAO,iBAAiB,EAAE,QAAQ,GAAG,OAAO,CAAC,IAAI,CAAC;IAQtF,UAAU,IAAI,MAAM,EAAE;CAwCvB"}
