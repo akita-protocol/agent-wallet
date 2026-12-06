@@ -81,7 +81,7 @@ Add the output MCP config to your `claude_desktop_config.json`:
 
 **For Claude Code:**
 
-The setup wizard generates a `SKILL.md` file automatically. Place it in your `.claude/` directory and Claude Code will discover it as a slash command.
+The setup wizard writes a skill to `.claude/skills/<agent-name>/SKILL.md` in the directory you run it from, where Claude Code discovers it. It tells the agent to run the CLI with your `.env` file.
 
 **For other agents:**
 
@@ -91,7 +91,7 @@ Use the core SDK directly — see [Programmatic Usage](#programmatic-usage) belo
 
 ## Available Actions
 
-The agent wallet supports 14 action providers with 25+ individual actions:
+The agent wallet has 15 action providers with 27 actions. `akita-agent-wallet actions` prints each one's input schema.
 
 ### Wallet Management
 | Action | Description |
@@ -108,6 +108,7 @@ The agent wallet supports 14 action providers with 25+ individual actions:
 | `send_payment` | Send ALGO or ASA payments from the escrow |
 | `opt_in_asset` | Opt the escrow into receiving a new asset |
 | `mint_asset` | Create (mint) a new ASA with custom parameters |
+| `x402_fetch` | Fetch a URL, paying from the escrow if the server answers HTTP 402 (Akita's Algorand x402 exchange) |
 
 ### DeFi
 | Action | Description |
@@ -169,8 +170,8 @@ akita-agent-wallet info
 # List available actions
 akita-agent-wallet actions
 
-# Send a payment
-akita-agent-wallet exec send_payment '{"receiver":"ADDR...","amount":1000000}'
+# Send 1 ALGO, first drawing it from the allowance into the escrow
+akita-agent-wallet exec send_payment '{"payments":[{"receiver":"ADDR...","amount":"1000000","asset":"0"}],"fundsRequest":[{"asset":"0","amount":"1000000"}]}'
 
 # Use a custom env file
 akita-agent-wallet info --env-file /path/to/.env
@@ -231,9 +232,11 @@ const actions = agentKit.getActions()
 console.log(actions.map(a => `${a.name}: ${a.description}`))
 
 // 5. Execute an action
+// send_payment takes a list of payments. fundsRequest first moves the amount from the
+// wallet into the agent's escrow; that move is what the allowance limits.
 const result = await agentKit.executeAction('send_payment', {
-  receiver: 'RECIPIENT_ADDRESS',
-  amount: 1_000_000, // 1 ALGO in microAlgos
+  payments: [{ receiver: 'RECIPIENT_ADDRESS', amount: '1000000', asset: '0' }], // 1 ALGO in microAlgos
+  fundsRequest: [{ asset: '0', amount: '1000000' }],
 })
 console.log(result)
 ```
@@ -437,13 +440,15 @@ To manage Intermezzo services independently:
 # Start services
 docker compose -f packages/cli/docker/docker-compose.yml up -d
 
-# Stop services
-docker compose -f packages/cli/docker/docker-compose.yml down
+# Stop services (keeps the containers, and with them the agent's key)
+docker compose -f packages/cli/docker/docker-compose.yml stop
 
-# Reset (removes Vault data — will need to re-run setup)
+# Reset (deletes Vault data, including the agent's key — re-run setup afterwards)
 docker compose -f packages/cli/docker/docker-compose.yml down
 docker compose -f packages/cli/docker/docker-compose.yml up -d
 ```
+
+Vault keeps its data inside its container; the Compose file has no volume. Anything that removes the containers, such as `docker compose down`, deletes the agent's signing key, and the escrow's grants then name an address nobody can sign for.
 
 ---
 
