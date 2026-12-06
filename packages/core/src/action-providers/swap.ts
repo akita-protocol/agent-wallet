@@ -1,6 +1,14 @@
 import { z } from 'zod'
-import { HyperSwapPluginSDK } from '@akta/sdk/wallet'
+import { HyperSwapPluginSDK } from '@akita-protocol/sdk/wallet'
+import { hyperSwapParticipantTree, hyperSwapTradeTree, type HyperSwapLeaf } from '@akita-protocol/sdk/hyper-swap'
 import { ActionProvider, type Action } from './types.js'
+
+const tradeLeg = z.object({
+  from: z.string().describe('Address that sends'),
+  receiver: z.string().describe('Address that receives'),
+  asset: z.coerce.bigint().describe('Asset ID (0 for ALGO)'),
+  amount: z.coerce.bigint().describe('Amount in base units'),
+})
 
 export class SwapActionProvider extends ActionProvider {
   readonly name = 'swap'
@@ -20,18 +28,22 @@ export class SwapActionProvider extends ActionProvider {
       {
         name: 'create_swap',
         description:
-          'Create a new swap offer specifying asset merkle roots and expiration.',
+          'Create a HyperSwap offer: an atomic multi-party trade. List every trade leg and every ' +
+          'participant in order; the merkle roots are computed from these lists. Share the same ' +
+          'lists and expiration with the other participants, because they need them to accept.',
         inputSchema: z.object({
-          root: z.string().describe('32-byte asset merkle root as hex'),
-          leaves: z.coerce.bigint().describe('Number of leaves in the merkle tree'),
-          participantsRoot: z.string().describe('32-byte participants merkle root as hex'),
-          participantLeaves: z.coerce.bigint().describe('Number of participant leaves'),
-          expiration: z.coerce.bigint().describe('Expiration timestamp or round'),
+          trades: z.array(tradeLeg).min(1).describe('Every trade leg, in order'),
+          participants: z
+            .array(z.string())
+            .min(1)
+            .describe('Every participant address, in order (each must accept before escrow completes)'),
+          expiration: z.coerce
+            .bigint()
+            .describe('When the offer expires, in chain seconds (unix time), at most 30 days ahead'),
         }),
         execute: async (args) => {
-          const { root, leaves, participantsRoot, participantLeaves, expiration } = args as {
-            root: string; leaves: bigint; participantsRoot: string
-            participantLeaves: bigint; expiration: bigint
+          const { trades, participants, expiration } = args as {
+            trades: HyperSwapLeaf[]; participants: string[]; expiration: bigint
           }
 
           const agentAddress = await this.agentKit.walletProvider.getAddress()
@@ -40,10 +52,10 @@ export class SwapActionProvider extends ActionProvider {
           const call = this.plugin!.offer({
             sender: agentAddress,
             signer: agentSigner,
-            root: new Uint8Array(Buffer.from(root, 'hex')),
-            leaves,
-            participantsRoot: new Uint8Array(Buffer.from(participantsRoot, 'hex')),
-            participantLeaves,
+            root: hyperSwapTradeTree(trades).root,
+            leaves: BigInt(trades.length),
+            participantsRoot: hyperSwapParticipantTree(participants).root,
+            participantLeaves: BigInt(participants.length),
             expiration,
           })
 
@@ -55,29 +67,45 @@ export class SwapActionProvider extends ActionProvider {
           })
 
           return JSON.stringify({
-            summary: `Created swap offer`,
+            summary: `Created swap offer with ${trades.length} trade(s) and ${participants.length} participant(s)`,
             txIds: result.txIds,
           })
         },
       },
       {
         name: 'accept_swap',
-        description: 'Accept an existing swap offer.',
+        description:
+          'Accept a HyperSwap offer as a participant. Pass the exact trade and participant lists and ' +
+          'the expiration the offeror shared; the contract refuses the accept unless they match the offer.',
         inputSchema: z.object({
           id: z.coerce.bigint().describe('The swap ID to accept'),
-          proof: z.array(z.string()).default([]).describe('Merkle proofs as hex strings'),
+          trades: z.array(tradeLeg).min(1).describe('The offer\'s full trade list, in order'),
+          participants: z.array(z.string()).min(1).describe('The offer\'s full participant list, in order'),
+          expiration: z.coerce.bigint().describe('The offer\'s expiration, in chain seconds'),
         }),
         execute: async (args) => {
-          const { id, proof } = args as { id: bigint; proof: string[] }
+          const { id, trades, participants, expiration } = args as {
+            id: bigint; trades: HyperSwapLeaf[]; participants: string[]; expiration: bigint
+          }
 
           const agentAddress = await this.agentKit.walletProvider.getAddress()
           const agentSigner = this.agentKit.walletProvider.getSigner()
+
+          // The escrow's spending account is the participant, so prove that address is in the list.
+          const spendingAddress = await this.agentKit.getSpendingAddress()
+          const index = participants.indexOf(spendingAddress)
+          if (index < 0) {
+            throw new Error(`This escrow's address ${spendingAddress} is not in the participant list`)
+          }
 
           const call = this.plugin!.accept({
             sender: agentAddress,
             signer: agentSigner,
             id,
-            proof: proof.map((p) => new Uint8Array(Buffer.from(p, 'hex'))),
+            proof: hyperSwapParticipantTree(participants).getProof(index),
+            leaves: trades,
+            participants,
+            expiration,
           })
 
           const result = await this.agentKit.wallet.usePlugin({
@@ -95,7 +123,7 @@ export class SwapActionProvider extends ActionProvider {
       },
       {
         name: 'cancel_swap',
-        description: 'Cancel a swap offer you created.',
+        description: 'Cancel a swap offer you created or accepted, before it completes.',
         inputSchema: z.object({
           id: z.coerce.bigint().describe('The swap ID to cancel'),
           proof: z.array(z.string()).default([]).describe('Merkle proofs as hex strings'),

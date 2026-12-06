@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { DAOPluginSDK } from '@akta/sdk/wallet'
+import { DAOPluginSDK } from '@akita-protocol/sdk/wallet'
 import { ActionProvider, type Action } from './types.js'
 
 export class DaoActionProvider extends ActionProvider {

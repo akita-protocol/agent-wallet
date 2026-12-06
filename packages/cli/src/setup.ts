@@ -8,20 +8,13 @@
 
 import { execSync, spawn } from 'node:child_process'
 import { existsSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import chalk from 'chalk'
 import ora from 'ora'
 import prompts from 'prompts'
-import type { AkitaConnectUri, AgentInstallRequest, AgentInstallPlugin, SerializedAllowance } from '@akta/sdk/connect'
+import { encodeConnectUri, type AgentInstallRequest, type AgentInstallPlugin, type SerializedAllowance } from '@akita-protocol/sdk/connect'
 
-// Use createRequire to load @akta/sdk's CJS build, since its ESM build has
-// broken extensionless imports that Node.js cannot resolve.
-const require = createRequire(import.meta.url)
-const { encodeConnectUri } = require('@akta/sdk/connect') as {
-  encodeConnectUri: (params: AkitaConnectUri) => string
-}
 import { renderQr } from './qr.js'
 import { createSignalSession } from './signal.js'
 import { writeEnvFile, printMcpConfig } from './config-output.js'
@@ -520,9 +513,12 @@ export async function runSetup(): Promise<void> {
   // 4. Display QR code
   // -----------------------------------------------------------------------
 
+  // v3: the app verifies every message with the secret carried in this QR code.
   const connectUri = encodeConnectUri({
-    origin: DEFAULT_SIGNAL_SERVER,
+    origin: DEFAULT_SIGNAL_SERVER.replace(/^https?:\/\//, ''),
     requestId: session.requestId,
+    v: 3,
+    secret: session.secret,
   })
 
   console.log()
@@ -579,9 +575,11 @@ export async function runSetup(): Promise<void> {
     const response = await responsePromise
     clearInterval(sendInterval)
 
-    if (!response.success) {
+    if (!response.success || response.type !== 'agent-install') {
       waitSpinner.fail('Agent installation was rejected')
-      console.error(chalk.red(response.type === 'error' ? response.message : 'Unknown error'))
+      console.error(
+        chalk.red(response.type === 'error' ? response.message : `Unexpected response: ${response.type}`),
+      )
       session.close()
       process.exit(1)
     }

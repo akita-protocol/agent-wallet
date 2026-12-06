@@ -1,4 +1,4 @@
-import type { PayLimitTrees, PayPluginSDK } from '@akta/sdk/wallet'
+import type { PayLimitTrees, PayPluginSDK } from '@akita-protocol/sdk/wallet'
 
 type Cached = { revision: bigint; start: bigint; limits: Promise<PayLimitTrees | undefined> }
 

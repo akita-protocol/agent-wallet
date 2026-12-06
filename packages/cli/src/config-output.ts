@@ -1,6 +1,6 @@
 import { writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import type { ConnectResponse, AgentInstallResponse } from '@akta/sdk/connect'
+import type { ConnectResponse, AgentInstallResponse } from '@akita-protocol/sdk/connect'
 
 // ---------------------------------------------------------------------------
 // Network → Algod URL mapping

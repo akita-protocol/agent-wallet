@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { RafflePluginSDK } from '@akta/sdk/wallet'
+import { RafflePluginSDK } from '@akita-protocol/sdk/wallet'
 import { ActionProvider, type Action } from './types.js'
 
 export class RaffleActionProvider extends ActionProvider {

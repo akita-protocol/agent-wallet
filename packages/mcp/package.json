@@ -1,6 +1,13 @@
 {
   "name": "@akta/agent-wallet-mcp",
-  "version": "0.0.1",
+  "version": "0.1.0",
+  "description": "MCP server that gives AI agents an Akita agent wallet",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/akita-protocol/agent-wallet.git",
+    "directory": "packages/mcp"
+  },
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -13,17 +20,31 @@
       "import": "./dist/index.js"
     }
   },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "tsc",
     "clean": "rm -rf dist/",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "pnpm run clean && pnpm run build"
   },
   "dependencies": {
-    "@akta/agent-wallet": "workspace:*",
+    "@akta/agent-wallet": "workspace:^",
+    "@akita-protocol/sdk": "^2.3.1",
+    "@algorandfoundation/algokit-utils": "^9.2.2",
+    "algosdk": "^3.7.0",
     "@modelcontextprotocol/sdk": "^1.12.0",
     "zod": "^3.25.0"
   },
   "devDependencies": {
-    "@types/node": "^22.0.0"
+    "@types/node": "^22.0.0",
+    "typescript": "^5.8.0"
   }
 }

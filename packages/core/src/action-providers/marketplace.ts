@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { MarketplacePluginSDK } from '@akta/sdk/wallet'
+import { MarketplacePluginSDK } from '@akita-protocol/sdk/wallet'
 import { ActionProvider, type Action } from './types.js'
 
 export class MarketplaceActionProvider extends ActionProvider {
@@ -80,11 +80,17 @@ export class MarketplaceActionProvider extends ActionProvider {
         inputSchema: z.object({
           appId: z.coerce.bigint().describe('The listing app ID to purchase'),
           marketplace: z.string().describe('Marketplace address'),
+          maxPrice: z.coerce
+            .bigint()
+            .describe(
+              'The most to pay, in base units of the payment asset. Use the listing price shown to the user; ' +
+                'the purchase fails if the listing now costs more.',
+            ),
           proofs: z.array(z.string()).default([]).describe('Gate proofs as hex strings'),
         }),
         execute: async (args) => {
-          const { appId, marketplace, proofs } = args as {
-            appId: bigint; marketplace: string; proofs: string[]
+          const { appId, marketplace, maxPrice, proofs } = args as {
+            appId: bigint; marketplace: string; maxPrice: bigint; proofs: string[]
           }
 
           const agentAddress = await this.agentKit.walletProvider.getAddress()
@@ -95,6 +101,7 @@ export class MarketplaceActionProvider extends ActionProvider {
             signer: agentSigner,
             appId,
             marketplace,
+            maxPrice,
             args: proofs.map((p) => new Uint8Array(Buffer.from(p, 'hex'))),
           })
 

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { PayPluginSDK } from '@akta/sdk/wallet'
+import { PayPluginSDK } from '@akita-protocol/sdk/wallet'
 import { ActionProvider, type Action } from './types.js'
 import { PayLimitsResolver } from './pay-limits.js'
 

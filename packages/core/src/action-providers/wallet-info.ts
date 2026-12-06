@@ -1,18 +1,39 @@
 import { z } from 'zod'
-import { getApplicationAddress } from 'algosdk'
 import { ActionProvider, type Action } from './types.js'
 
 export class WalletInfoActionProvider extends ActionProvider {
   readonly name = 'wallet-info'
+
+  private async balancesOf(address: string, assetIds: bigint[]) {
+    const algorand = this.agentKit.algorand
+    return Promise.all(
+      assetIds.map(async (assetId) => {
+        if (assetId === 0n) {
+          const info = await algorand.account.getInformation(address)
+          return {
+            assetId: '0',
+            balance: info.balance.microAlgo.toString(),
+            minBalance: info.minBalance.microAlgo.toString(),
+          }
+        }
+        try {
+          const info = await algorand.asset.getAccountInformation(address, assetId)
+          return { assetId: assetId.toString(), balance: info.balance.toString(), frozen: info.frozen }
+        } catch {
+          return { assetId: assetId.toString(), balance: '0', optedIn: false }
+        }
+      }),
+    )
+  }
 
   getActions(): Action[] {
     return [
       {
         name: 'get_wallet_balance',
         description:
-          'Get the total balance of the wallet contract for one or more assets. ' +
-          'This is the shared balance across ALL escrows, not a specific escrow\'s spending limit. ' +
-          'Use get_allowance_status to check what this escrow can actually spend. Use asset ID 0 for ALGO.',
+          'Get balances for one or more assets (use 0 for ALGO). Returns two accounts: the wallet\'s main ' +
+          'account, which the agent\'s allowances draw from, and this agent\'s escrow, which holds what has ' +
+          'already been moved to it. Use get_allowance_status to check how much more the agent may draw.',
         inputSchema: z.object({
           assetIds: z
             .array(z.coerce.bigint())
@@ -21,12 +42,16 @@ export class WalletInfoActionProvider extends ActionProvider {
         }),
         execute: async (args) => {
           const { assetIds } = args as { assetIds: bigint[] }
-          const balances = await this.agentKit.wallet.balance(assetIds)
-          const result = assetIds.map((id, i) => ({
-            assetId: id.toString(),
-            balance: balances[i].toString(),
-          }))
-          return JSON.stringify({ balances: result })
+          const walletAddress = await this.agentKit.getWalletAddress()
+          const escrowAddress = await this.agentKit.getSpendingAddress()
+          const [wallet, escrow] = await Promise.all([
+            this.balancesOf(walletAddress, assetIds),
+            escrowAddress === walletAddress ? null : this.balancesOf(escrowAddress, assetIds),
+          ])
+          return JSON.stringify({
+            wallet: { address: walletAddress, balances: wallet },
+            ...(escrow ? { escrow: { name: this.agentKit.escrowName, address: escrowAddress, balances: escrow } } : {}),
+          })
         },
       },
       {
@@ -42,6 +67,7 @@ export class WalletInfoActionProvider extends ActionProvider {
             escrowName: this.agentKit.escrowName,
             walletAppId: this.agentKit.walletAppId.toString(),
             escrowId: info.id.toString(),
+            address: info.address.toString(),
             locked: info.locked,
           })
         },
@@ -134,7 +160,7 @@ export class WalletInfoActionProvider extends ActionProvider {
             ([name, info]) => ({
               name,
               escrowId: info.id.toString(),
-              address: getApplicationAddress(info.id).toString(),
+              address: info.address.toString(),
               locked: info.locked,
             }),
           )

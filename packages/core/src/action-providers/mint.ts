@@ -1,16 +1,16 @@
 import { z } from 'zod'
-import { AsaMintPluginSDK } from '@akta/sdk/wallet'
+import { AsaManagerPluginSDK } from '@akita-protocol/sdk/wallet'
 import { ActionProvider, type Action } from './types.js'
 
 export class MintActionProvider extends ActionProvider {
   readonly name = 'mint'
 
-  private plugin: AsaMintPluginSDK | null = null
+  private plugin: AsaManagerPluginSDK | null = null
 
   override async initialize(agentKit: import('../agent-kit.js').AgentKit): Promise<void> {
     await super.initialize(agentKit)
-    this.plugin = new AsaMintPluginSDK({
-      factoryParams: { appId: agentKit.networkAppIds?.asaMintPlugin },
+    this.plugin = new AsaManagerPluginSDK({
+      factoryParams: { appId: agentKit.networkAppIds?.asaManagerPlugin },
       algorand: agentKit.algorand,
     })
   }
