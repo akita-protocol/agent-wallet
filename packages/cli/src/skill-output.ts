@@ -163,10 +163,11 @@ export function writeSkillFile(
   projectDir: string = process.cwd(),
 ): string {
   const slug = agentName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
-  const skillDir = resolve(projectDir, '.claude', 'skills')
+  // Claude Code loads a project skill from .claude/skills/<name>/SKILL.md
+  const skillDir = resolve(projectDir, '.claude', 'skills', slug)
   mkdirSync(skillDir, { recursive: true })
 
-  const skillPath = resolve(skillDir, `${slug}.md`)
+  const skillPath = resolve(skillDir, 'SKILL.md')
   const content = generateSkillContent(envFilePath, agentName)
   writeFileSync(skillPath, content, 'utf-8')
 
