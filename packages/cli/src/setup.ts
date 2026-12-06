@@ -77,7 +77,7 @@ const DEFAULT_PLUGIN_IDS = ['payPlugin', 'optinPlugin', 'socialPlugin', 'rewards
 // Signal server config
 // ---------------------------------------------------------------------------
 
-const DEFAULT_SIGNAL_SERVER = process.env.SIGNAL_SERVER || 'localhost:3000'
+const DEFAULT_SIGNAL_SERVER = process.env.SIGNAL_SERVER || 'signal.akita.community'
 
 // ---------------------------------------------------------------------------
 // Setup flow
